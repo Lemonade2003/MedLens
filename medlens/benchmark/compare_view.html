@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MedLens · 检索开发集对照</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0;background:#f3f6f6;color:#173137;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  header,main {width:min(100% - 32px,1040px);margin:auto}
+  header,nav,.row {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+  header {justify-content:space-between;padding:20px 0 14px}
+  header strong {font-size:18px}
+  nav {font-size:14px;gap:18px}
+  a {color:#05645d;text-underline-offset:4px}
+  nav a:last-child {color:white;background:#076661;padding:7px 14px;text-decoration:none;border-radius:7px}
+  section {background:white;border:1px solid #d5e0e0;border-radius:12px;padding:20px 24px;margin-bottom:16px}
+  h1,h2,h3 {line-height:1.45;margin:0}
+  h1 {font-size:24px;margin:4px 0 16px}
+  h2 {font-size:19px}
+  h3 {font-size:16px}
+  p {margin:6px 0}
+  .meta,small,code {color:#526970;font-size:13px}
+  .stages {display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+  .stage {background:#f3f7f8;border-radius:8px;padding:12px 16px}
+  .stage:last-child {background:#e3f5ef;color:#065b51}
+  .stage .row {justify-content:space-between}
+  .value {font-size:23px;font-weight:650}
+  progress {display:block;appearance:none;width:100%;height:6px;margin:8px 0 10px;border:0;border-radius:6px;background:#d5e2e3;overflow:hidden}
+  progress::-webkit-progress-bar {background:#d5e2e3}
+  progress::-webkit-progress-value {background:#24877d}
+  progress::-moz-progress-bar {background:#24877d}
+  details {border-top:1px solid #e0eaea;margin-top:14px;padding-top:12px}
+  summary {cursor:pointer;color:#05645d;font-weight:600;width:fit-content}
+  table {width:100%;border-collapse:collapse;font-size:14px;text-align:right;margin-top:8px}
+  th,td {padding:6px 10px;border-bottom:1px solid #e5eded}
+  th {font-weight:500;color:#526970}
+  th:first-child {text-align:left}
+  td:last-child {font-weight:600;color:#055d53;background:#f0faf7}
+  button,select {font:inherit;color:inherit;background:white;border:1px solid #b7cbcc;padding:6px 10px;border-radius:7px}
+  button,select,label {cursor:pointer}
+  button:disabled {opacity:.45;cursor:default}
+  button:hover:enabled,select:hover {border-color:#13716d}
+  :focus-visible {outline:3px solid #00847a;outline-offset:2px}
+  select {min-width:0;flex:1;text-overflow:ellipsis}
+  input {accent-color:#076661}
+  .topic {display:grid;grid-template-columns:1.35fr 1fr;align-items:start;gap:24px;border-top:1px solid #d5e0e0;margin:16px 0;padding-top:16px}
+  .topic p,.reason {white-space:pre-wrap}
+  .topic h2 {margin:5px 0 10px}
+  .topic table {margin:0}
+  .criteria {background:#f5f8f9;border-left:3px solid #83bab7;padding:8px 12px;margin-top:10px}
+  .criteria b {color:#055d53;font-size:13px;display:block}
+  .probes {border-top:1px solid #d5e0e0;padding-top:14px}
+  article {padding:12px 0 0;margin-top:12px;border-top:1px solid #e0eaea}
+  article:first-child {border:0;padding-top:0}
+  .badge {font-size:13px;font-weight:600;padding:3px 9px;border-radius:6px}
+  .level2 {color:#055d53;background:#ddf4ed}
+  .level1 {color:#244e91;background:#e6f0ff}
+  .level0 {color:#465563;background:#eef1f4}
+  .waiting {color:#7b5011;background:#fdf0d8}
+  code {font-family:Consolas,monospace}
+  footer {text-align:center;margin:8px 0 22px}
+  @media (max-width:800px) {
+    .topic,.stages {grid-template-columns:1fr;gap:10px}
+    .stage {padding:8px 12px}
+    .value {font-size:18px}
+    progress {margin:3px 0 5px}
+    .row {gap:8px}
+    select {order:-1;flex-basis:100%;max-width:100%}
+    label {font-size:13px;margin-left:auto}
+    section {padding:14px}
+    h1 {font-size:20px}
+    th,td {padding:5px 3px}
+  }
+</style>
+<header>
+  <strong>MedLens　/　检索开发集对照</strong>
+  <nav><a href="README.md">方法与数据说明</a><a href="review.html">复核全部候选 →</a></nav>
+</header>
+<main>
+  <noscript>此离线页面需要在浏览器中启用 JavaScript。</noscript>
+  <section>
+    <div id="scope" class="meta"></div>
+    <h1 id="headline"></h1>
+    <div class="stages">
+      <div class="stage">
+        <div class="row"><b>原版</b><span class="value"></span></div>
+        <progress aria-label="原版入池数"></progress>
+        <div class="meta">原题、原候选池，沿用原评分</div>
+      </div>
+      <div class="stage">
+        <div class="row"><b>同题对照</b><span class="value"></span></div>
+        <progress aria-label="同题对照入池数"></progress>
+        <div class="meta">新题面、原候选方法，按新规则评分</div>
+      </div>
+      <div class="stage">
+        <div class="row"><b>新版</b><span class="value"></span></div>
+        <progress aria-label="新版入池数"></progress>
+        <div class="meta">同一新题面，独立补池后按同一新规则评分</div>
+      </div>
+    </div>
+    <p class="meta">上轮审查发现的英文遗漏只用于事后核对。入池数按题目与片段的配对计数，不代表检索器召回率。</p>
+    <details>
+      <summary>查看全套题的候选与直接证据数量</summary>
+      <div id="totals"></div>
+      <p class="meta">各列按题内去重后的候选对数统计，包含已入池的已知遗漏。原版的题面和评分规则可能不同，评估补池效果时请比较同题对照与新版。</p>
+    </details>
+  </section>
+  <section>
+    <div class="row">
+      <button id="prev">上一题</button>
+      <select id="question" aria-label="切换题目"></select>
+      <button id="next">下一题</button>
+      <label><input type="checkbox" id="only"> 只看有已知遗漏的题</label>
+    </div>
+    <div class="topic">
+      <div aria-live="polite">
+        <div id="qid" class="meta"></div>
+        <h2 id="title"></h2>
+        <p id="original" class="meta"></p>
+        <div class="criteria"><b>本题评分要求</b><p id="criteria"></p></div>
+      </div>
+      <div id="counts"></div>
+    </div>
+    <div class="probes">
+      <h3 id="probeTitle"></h3>
+      <p class="meta">2 分可独立回答，1 分仅支持部分答案或提供必要背景，0 分无法支持。未评分的片段不计作 0 分。</p>
+      <div id="probes"></div>
+    </div>
+  </section>
+  <footer class="meta">AI 评分和理由供复核参考。请在「复核全部候选」中查看片段全文并独立判断。</footer>
+</main>
+<template id="table">
+  <table>
+    <thead><tr><th scope="col"></th><th scope="col">原版</th><th scope="col">同题对照</th><th scope="col">新版</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</template>
+<template id="probe">
+  <article>
+    <div class="row"><b></b><span class="status"></span><span class="badge"></span></div>
+    <p class="reason"></p>
+    <code></code>
+  </article>
+</template>
+<script id="data" type="application/json">@DATA@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const rows = JSON.parse($("data").textContent);
+const probes = rows.flatMap(row => row.probes);
+const direct = items => items.filter(p => p.new && p.score === 2).length;
+const included = items => items.filter(p => p.new).length;
+const total = probes.length;
+$("scope").textContent = rows.length + " 道检索题　/　已知英文遗漏入池情况";
+$("headline").textContent = total
+  ? total + " 条已知英文遗漏，新版纳入 " + included(probes) + " 条，其中 " + direct(probes) + " 条为直接证据"
+  : "本批次没有已知英文遗漏可供核对";
+// The probe set consists exclusively of pairs absent from the original pool.
+const hits = [0, probes.filter(p => p.base).length, included(probes)];
+document.querySelectorAll(".stage").forEach((node, i) => {
+  node.querySelector(".value").textContent = total ? hits[i] + " / " + total : "—";
+  const bar = node.querySelector("progress");
+  bar.max = total || 1;
+  bar.value = hits[i];
+});
+
+function table(group, title) {
+  const node = $("table").content.firstElementChild.cloneNode(true);
+  node.querySelector("th").textContent = title;
+  const metrics = {pool:"全部候选", en:"英文候选", direct:"直接证据", en_direct:"英文直接证据"};
+  for (const [key,label] of Object.entries(metrics)) {
+    const tr = node.tBodies[0].insertRow();
+    const th = document.createElement("th");
+    th.scope = "row";
+    th.textContent = label;
+    tr.append(th);
+    for (const version of ["old","base","new"]) {
+      tr.insertCell().textContent = group.reduce((sum,row) => sum + row[version + "_" + key], 0);
+    }
+  }
+  return node;
+}
+$("totals").append(table(rows, "全套题（对）"));
+
+function probe(p, i) {
+  const node = $("probe").content.firstElementChild.cloneNode(true);
+  const status = flag => flag ? "已入池" : "未入池";
+  node.querySelector("b").textContent = "片段 " + (i + 1);
+  node.querySelector(".status").textContent = "同题对照" + status(p.base) + " → 新版" + status(p.new);
+  const tag = node.querySelector(".badge");
+  tag.textContent = p.score === null ? "未评分" : ["0 分 · 无法支持","1 分 · 部分支持","2 分 · 直接证据"][p.score];
+  tag.classList.add(p.score === null ? "waiting" : "level" + p.score);
+  node.querySelector(".reason").textContent = p.reason;
+  node.querySelector("code").textContent = p.chunk_id;
+  return node;
+}
+
+const select = $("question");
+const subset = rows.filter(row => row.probes.length);
+$("only").disabled = !subset.length;
+function show() {
+  const row = rows[Number(select.value)];
+  $("prev").disabled = select.selectedIndex === 0;
+  $("next").disabled = select.selectedIndex === select.length - 1;
+  $("qid").textContent = row.qid + "　/　新版题面";
+  $("title").textContent = row.question;
+  $("original").textContent = row.old_question === row.question ? "题面未改动" : "原题　" + row.old_question;
+  $("criteria").textContent = row.criteria;
+  $("counts").replaceChildren(table([row], "本题（对）"));
+  const items = row.probes;
+  $("probeTitle").textContent = items.length
+    ? "本题已知英文遗漏 " + items.length + " 条　·　新版纳入 " + included(items) + " 条　·　直接证据 " + direct(items) + " 条"
+    : "本题无已知英文遗漏可供核对";
+  $("probes").replaceChildren(...items.map(probe));
+}
+
+function populate() {
+  const current = select.value;
+  select.replaceChildren();
+  rows.forEach((row,i) => {
+    if ($("only").checked && !row.probes.length) return;
+    const suffix = row.probes.length ? " · 遗漏 " + row.probes.length + " 条" : "";
+    select.add(new Option((i + 1) + " / " + rows.length + "　" + row.qid + suffix + "　" + row.question, i));
+  });
+  if (current) select.value = current;
+  if (select.selectedIndex < 0 || !current) select.value = rows.indexOf(subset[0] || rows[0]);
+  show();
+}
+select.onchange = show;
+$("only").onchange = populate;
+$("prev").onclick = () => { select.selectedIndex--; show() };
+$("next").onclick = () => { select.selectedIndex++; show() };
+populate();
+</script>
+</html>

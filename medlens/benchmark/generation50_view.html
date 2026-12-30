@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MedLens · 生成评测题库</title>
+<style>
+:root{--bg:#f3f6f5;--ink:#132f35;--teal:#006c5a;--light:#e2f4ec;--muted:#52696e;--amber:#97400b;--cream:#fff1dd;--line:#d3dfdc;--blue:#22598a;--white:white}
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;color:var(--ink);background:var(--bg)}.wrap{width:min(1460px,100%);margin:auto;padding:22px clamp(14px,3vw,44px)}
+header{background:#112f36;color:white}header .wrap{padding-bottom:29px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,34px);margin:15px 0 5px}h2{font-size:21px;line-height:1.52}h3{font-size:16px}a{color:var(--teal);text-underline-offset:3px}nav{font-size:13px;color:#b5d1cf}nav b{font-size:16px;letter-spacing:.12em;color:#85dfc4}nav a{color:#d2eee7;text-decoration:none}header p{font-size:14px;color:#cee1dd}
+.row,.flex{display:flex;align-items:center;flex-wrap:wrap;gap:9px}.row{justify-content:space-between}
+button,input,select{color:inherit;font:inherit;font-size:14px;background:white;border:1px solid #bfcecd;border-radius:7px;padding:7px 11px;max-width:100%}button,select,summary{cursor:pointer}button:hover,select:hover{background:#eefaf4;border-color:var(--teal)}button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d6972b;outline-offset:2px}button:disabled{opacity:.55;cursor:default}
+small,.sub,summary{font-size:13px;color:var(--muted)}summary{font-weight:600}details{margin:12px 0}details[open]>summary{margin-bottom:9px}
+.panel,aside{background:white;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}.panel{padding:17px 20px}.summary{display:grid;grid-template-columns:1fr 1fr 1fr 1.7fr;gap:14px;margin:0 0 16px}.number{font-size:31px;line-height:1.4;font-weight:660;font-variant-numeric:tabular-nums}.number small{font-weight:400;margin-left:6px}.bar{height:7px;border-radius:5px;background:#e7eeed;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);border-radius:6px}
+.pill{background:#e9efef;color:#35545a;border-radius:5px;padding:2px 7px;display:inline-block;font-size:12px;line-height:1.7;font-weight:550}
+.ok{color:var(--teal);background:var(--light)}.warn{color:var(--amber);background:var(--cream)}.blue{color:var(--blue);background:#e9f2fc}.guide{font-size:14px;border-radius:8px;padding:11px 13px;margin:10px 0}
+.tiny{font-size:12px}.muted{color:var(--muted)}.eyebrow{font-size:12px;letter-spacing:.06em;font-weight:650;color:var(--teal);margin-bottom:4px}
+.overview{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;margin-top:14px}.table{overflow:auto}table{width:100%;font-size:14px;border-collapse:collapse;white-space:nowrap}td,th{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+#quick{margin:16px 0}.layout{display:grid;grid-template-columns:minmax(262px,300px) minmax(0,1fr);gap:17px;align-items:start}aside{position:sticky;top:14px;padding:14px 10px}
+aside input,aside select{width:100%}#list{overflow:auto;max-height:calc(100vh - 245px);margin-top:8px;scrollbar-width:thin}#list button{border:1px solid transparent;text-align:left;width:100%;padding:10px 9px;line-height:1.5;display:block;border-bottom:1px solid var(--line);border-radius:6px}#list button[aria-pressed=true]{color:var(--ink);background:#e5f5ee;border-color:#80bba8}#list b{color:var(--teal)}#list small{display:block;margin-bottom:3px;font-size:12px}#count{padding:9px 6px 0}#filterbar{display:grid;grid-template-columns:1fr 1.35fr;gap:7px;margin:7px 0}#filterbar select{padding-inline:5px;min-width:0}#study{min-width:0;scroll-margin-top:12px}#study>.panel{margin-bottom:13px}
+#chips{margin:11px 0;gap:6px}#chips span{padding:4px 8px;background:#f0f4f4;font-size:13px;border-radius:5px}#chips b{margin-right:5px}#question{margin:10px 0}
+.arms{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:13px 0 8px}.arms button{padding:11px;text-align:left;line-height:1.55}.arms strong,.arms small{display:block}.arms button[aria-pressed=true] small{color:#d4efe5}.arms b{font-size:16px}.arms small{margin-top:2px;font-size:12px}
+#facts{display:grid;gap:7px;margin-top:12px}.fact{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:9px;text-align:left;align-items:start;padding:11px;border-color:var(--line);font-size:15px}.fact[aria-pressed=true]{background:#eff9f5;color:var(--ink);box-shadow:inset 3px 0 var(--teal)}.fact small{display:block;margin-top:5px}.fact span{min-width:0}
+#groups{margin:10px 0;gap:7px}#groups button{padding:6px 10px;font-size:13px}#evidence{margin-top:12px}.quote{border:1px solid var(--line);padding:14px;border-radius:9px;margin-top:7px}.quote p{white-space:pre-wrap;font-size:15px;margin:9px 0;overflow-wrap:anywhere;line-height:1.8}.quote .sub{margin:5px 0}.quote a{font-size:13px}.quote.dropped{border-style:dashed;border-color:#d9aa7d;background:#fffcf7}.quote.cut p{text-decoration:line-through;color:#718083}.mono{font:12px/1.6 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere}.and{font-size:12px;color:#526b70;text-align:center;margin:4px 0 -3px}.trace{background:#f3f6f6;border-radius:6px;padding:9px}.ctrl{font-size:13px;padding:4px 8px}
+details.panel{padding:14px 18px}.rules{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.rules p{padding:10px 13px;background:#f3f7f6;border-radius:8px;font-size:14px}.rules b{display:block}footer{margin-top:13px;font-size:13px}.contrast{border-left:4px solid #da9030}#seed{font-size:13px;margin-top:12px}#policy dd{margin:2px 0 12px}#policy dt{font-weight:600}
+@media(max-width:1060px){.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.layout{grid-template-columns:255px minmax(0,1fr);gap:10px}.overview{grid-template-columns:1fr}.panel{padding:14px}.arms button{padding:8px}}
+@media(max-width:810px){.layout{grid-template-columns:1fr}aside{position:static;padding:10px}#list{max-height:154px}#filterbar{grid-template-columns:1fr 1fr}#list button{font-size:13px;padding:6px}#list small{display:inline;margin-right:4px}.wrap{padding-block:14px}.summary{gap:8px}.summary .panel{padding:11px}.number{font-size:26px}.summary .sub{font-size:12px}.rules{grid-template-columns:1fr}h2{font-size:18px}.fact{grid-template-columns:1fr;gap:3px}.fact .pill{justify-self:start}.arms{gap:5px}.arms button{font-size:12px;padding:8px 6px}.arms b{font-size:14px}.arms small{font-size:11px}.quote{padding:11px}#quick{gap:6px}#quick button{font-size:13px;padding:6px}#study .panel{padding:12px}}
+</style>
+</head><body>
+<header><div class="wrap"><nav class="row"><div><b>MEDLENS</b>　/　17　生成评测集</div><div class="flex"><a href="../extract50/index.html">上节 · 上下文压缩</a>　<a href="facts.csv">事实表 ↓</a>　<a href="coverage.csv">可答性 ↓</a></div></nav>
+<h1>一句结论，需要哪些原文支撑？</h1><p>逐题查看必答事实、允许的等价表述和证据组合。A / B / C 只比较输入材料，尚未给模型回答打分。</p></div></header>
+<main class="wrap">
+<div id="overview" class="summary"></div>
+<details class="panel" id="statsPanel"><summary>展开分集统计　·　看懂题数、事实数和证据组合数的差别</summary>
+<div class="overview"><div><div id="split" class="flex"></div><div id="table" class="table"></div><div class="sub" id="keys"></div></div><div id="categories"></div></div></details>
+<details class="panel" id="policy"><summary>证据判定标准　·　完整支持、部分支持、依据不足与矛盾</summary><div class="rules" id="labels"></div><dl id="guidelines"></dl></details>
+<div id="quick" class="flex"></div>
+<div class="layout">
+<aside><input type="search" id="search" placeholder="搜索题号、指标或问题" aria-label="搜索题库"><div id="filterbar"><select id="set" aria-label="分集"><option value="all">全部分集</option><option value="dev">开发 20</option><option value="test">原留出 30</option></select>
+<select id="filter" aria-label="标签筛选"><option value="all">全部标签</option><option value="multi">多问点</option><option value="org">指定机构</option><option value="lost">压缩有损失</option><option value="cross">跨块联合</option><option value="none">证据不足</option><option value="ai">仅整理稿</option><option value="practice">对照练习</option></select></div>
+<select id="category" aria-label="题目类型"></select>
+<div class="row" id="count"><span class="sub" id="countText"></span><button class="ctrl" id="reset">全部重置</button></div><div id="list"></div></aside>
+<div id="study">
+<section class="panel"><div class="row"><div class="flex" id="meta"></div><div class="flex"><button id="prev" class="ctrl">← 上一题</button><button id="next" class="ctrl">下一题 →</button></div></div>
+<h2 id="question"></h2><div id="chips" class="flex"></div>
+<div class="sub">原始快照　·　选择 A、B 或 C 查看当时能用的原句</div><div id="arms" class="arms"></div><div id="verdict"></div>
+<details><summary>原检索题卡与出题来源</summary><div id="seed"></div></details>
+</section>
+<section class="panel"><div class="row"><h3>01　必答事实</h3><span class="sub">选择一个问点查看依据</span></div><div id="facts"></div>
+<div class="guide warn" id="boundary"></div></section>
+<section class="panel" id="paths"><div class="row"><h3 id="factTitle">02　充分证据</h3><button class="ctrl" id="restore">恢复原句</button></div>
+<p class="sub">每个组合独立充分，同一组合内需同时保留所列原句。可暂时移除原句，观察有无替代依据。</p>
+<div id="groups" class="flex"></div><div id="experiment"></div><div id="evidence"></div>
+<div class="sub" style="margin-top:10px">标注组合是已核对的支持示例。新引用即使编号不同，也要按实际内容判断。移除练习只影响当前页面，切换题目或方案时复原。</div></section>
+<section id="example" class="panel contrast"></section>
+</div></div>
+<footer class="panel"><div class="row"><b>MedLens · 生成评测参考集 v1.0</b><div class="flex"><a href="questions.jsonl">纯问题</a><a href="references.jsonl">完整标注</a><a href="context_labels.jsonl">上下文标签</a><a href="rubric.json">规则</a><a href="manifest.json">校验清单</a></div></div><p class="sub">AI 辅助整理，未经临床专家审定，仅供工程学习。点击本地原件可核对归档材料，外部网站可能已更新。页面在本地运行，不发送输入。</p></footer>
+</main><script id="dataset" type="application/json">__GENERATION_DATA__</script>
+<script>'use strict';
+const $=id=>document.getElementById(id),data=JSON.parse($('dataset').textContent),all=data.stats.all,Q=data.topics,A=['A','B','C'],R=data.rubric;
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const chip=(txt,cl='')=>'<span class="pill '+cl+'">'+esc(txt)+'</span>';
+const href=(url,name)=>url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(name)+' ↗</a>':'';
+function control(id,items,value,fn){
+ let list=$(id);list.replaceChildren();
+ for(const [k,caption] of items){let b=document.createElement('button');b.textContent=caption;b.setAttribute('aria-pressed',String(k===value));b.onclick=()=>fn(k);list.appendChild(b)}
+}
+const card=(name,n,suffix,note)=>'<div class="panel"><div class="eyebrow">'+name+'</div><div class="number">'+n+'<small>'+suffix+'</small></div><div class="sub">'+note+'</div></div>';
+$('overview').innerHTML=card('现有检索题',all.questions,'题',all.source_restricted.length+' 题限定来源机构')+card('参考事实',all.facts,'条',all.multi_fact+' 题包含多个问点')+card('充分证据组合',all.groups,'组',all.multi_unit+' 组需要多条原句')+card('B 组 · 上下文可支持的问点',all.arms.B.available+' / '+all.facts,'条','压缩后少了 '+all.arms.B.lost_from_A+' 组依据，'+all.missing_in_B.join('、')+' 仍缺直接证据。');
+function summary(split){
+ const s=data.stats[split];
+ control('split',[['all','全部'],['dev','开发题'],['test','原留出题']],split,summary);
+ $('table').innerHTML='<table><thead><tr><th>输入</th><th>完整题</th><th>部分题</th><th>不足题</th><th>可答事实</th><th>可用组合</th></tr></thead><tbody>'+A.map(a=>{let x=s.arms[a];return '<tr><td>'+a+'</td><td>'+x.answered+'</td><td>'+x.partial+'</td><td>'+x.insufficient+'</td><td>'+x.available+' / '+s.facts+'</td><td>'+x.groups+' / '+s.groups+'</td></tr>'}).join('')+'</tbody></table>';
+ $('keys').textContent='每个问点至少有一个充分组合才算可答。组合按问点计数，同一段话可服务于不同问点。压缩损失涉及 '+(s.lost_in_B.join('、')||'无')+'。';
+ $('categories').innerHTML=Object.entries(s.type_counts).sort((x,y)=>y[1]-x[1]).map(([k,v])=>'<div style="display:grid;gap:10px;align-items:center;grid-template-columns:90px 1fr 35px"><small>'+esc(k)+'</small><div class="bar"><i style="width:'+v/Math.max(...Object.values(s.type_counts))*100+'%"></i></div><small>'+v+' 题</small></div>').join('');
+}
+summary('all');
+$('labels').innerHTML=R.labels.map(t=>'<p><b>'+esc(t.name)+'</b>'+esc(t.definition)+'</p>').join('');
+$('guidelines').innerHTML=R.policy.map(([t,v])=>'<dt>'+esc(t)+'</dt><dd>'+esc(v)+'</dd>').join('');
+$('category').innerHTML='<option value="all">全部题型</option>'+Object.keys(all.type_counts).map(k=>'<option>'+esc(k)+'</option>').join('');
+let q, arm, fi, gi, visible=[], units=new Map(),removed=new Set();
+function useCase(key){
+ const look={
+  all:()=>true,multi:t=>t.facts.length>1,org:t=>!!t.required_source,lost:t=>all.lost_in_B.includes(t.id),
+  none:t=>t.arms.B.expected==='insufficient',ai:t=>all.ai_only.includes(t.id),practice:t=>!!t.contrast,
+  cross:t=>t.facts.some(f=>f.groups.some(g=>new Set(g.members.map(x=>x.split('@')[0])).size>1))
+ };return look[key]
+}
+function reset(){for(let k of ['set','filter','category'])$(k).value='all';$('search').value=''}
+function filter(){
+ let key=$('search').value.trim().toLowerCase(),s=$('set').value,c=$('category').value;
+ visible=Q.filter(t=>(s==='all'||t.split===s)&&(c==='all'||t.type===c)&&useCase($('filter').value)(t)&&[t.id,t.question,...Object.values(t.constraints),...t.facts.map(f=>f.text)].join(' ').toLowerCase().includes(key));
+ $('countText').textContent=visible.length+' / 50 题';
+ if(visible.length&&!visible.includes(q))go(visible[0].id,arm);
+ else nav();
+}
+function nav(){
+ $('countText').textContent=visible.length+' / 50 题';const i=visible.indexOf(q);
+ $('prev').disabled=i<=0;$('next').disabled=i<0||i+1>=visible.length;
+ const list=$('list'),top=list.scrollTop;
+ list.innerHTML=visible.map(t=>'<button aria-pressed="'+(t.id===q.id)+'"><small><b>'+t.id+'</b>　'+t.facts.length+' 个问点　'+esc(t.type)+'</small>'+esc(t.question)+'</button>').join('')||'<p class="guide warn">没有匹配的题目。修改筛选或重置即可。当前题卡保留。</p>';
+ Array.from(list.querySelectorAll('button')).forEach((b,i)=>b.onclick=()=>go(visible[i].id,arm,0,null,true));
+ list.scrollTop=top;let selected=list.querySelector('[aria-pressed=true]');
+ if(selected){let b=selected.getBoundingClientRect(),r=list.getBoundingClientRect();if(b.top<r.top||b.bottom>r.bottom)list.scrollTop+=b.top-r.top-12}
+}
+function go(id,a='B',i=0,j=null,jump=false){
+ q=Q.find(t=>t.id===id)||Q.find(t=>t.id==='P16');arm=A.includes(a)?a:'B';fi=q.facts[i]?Number(i):0;
+ if(!visible.includes(q)){reset();visible=Q.slice()}
+ removed.clear();
+ units=new Map(q.sources.flatMap(s=>s.parts.map(p=>[p.id,[s,p]])));
+ gi=indexOfGroup(j);nav();
+ control('quick',[['P16','P16 · 联合指代'],['P06','P06 · 该拒答吗'],['T13','T13 · 区间条件'],['T05','T05 · 跨块补全'],['T16','T16 · 双问点'],['T26','T26 · 多问点'],['T29','T29 · 整理稿']],q.id,key=>{reset();visible=Q.slice();go(key,arm,0,null,true)});
+ $('meta').innerHTML=chip(q.id,'ok')+chip(q.split==='dev'?'开发题':'原留出题')+chip(q.type,'blue')+chip('库内可答','ok')+(q.contrast?chip('含对照练习','warn'):'');
+ $('question').textContent=q.question;
+ $('chips').innerHTML=Object.entries(q.constraints).map(([k,v])=>'<span><b>'+esc(k)+'</b>'+esc(v)+'</span>').join('');
+ const seed=q.seed;
+ $('seed').innerHTML='<p>'+esc(q.criteria)+'</p><p class="muted">'+esc(seed.source)+' · '+esc(seed.title)+' · '+esc(seed.locator)+'</p><p class="mono">'+esc(seed.chunk_id)+'</p>'+href(seed.local_href,'出题原件')+'　'+href(seed.url,'参考网站');
+ $('arms').innerHTML=A.map(k=>{let r=q.arms[k];return '<button aria-pressed="'+(k===arm)+'"><strong>'+k+'　'+R.arms[k]+'</strong><b>'+r.available.length+' / '+q.facts.length+'</b> 问点<small>'+r.complete_groups+' 组充分依据</small></button>'}).join('');
+ Array.from($('arms').children).forEach((b,i)=>b.onclick=()=>go(q.id,A[i],fi,gi));
+ let state=q.arms[arm].expected;
+ $('verdict').innerHTML='<div class="guide '+(state==='answered'?'ok':'warn')+'"><b>'+arm+' 组原始预期　</b>'+esc(R.actions[state])+'</div>'+(all.ai_only.includes(q.id)?'<div class="guide warn">充分组合只引自 AI 整理稿。可检查整理文件和参考网站，结论仍需独立复核。</div>':'');
+ $('boundary').innerHTML='<b>判定边界　</b>'+esc(q.boundary);
+ renderEvidence();example();
+ if(jump)$('study').scrollIntoView({block:'start'});
+}
+function indexOfGroup(j){let groups=q.facts[fi].groups;if(j!==null&&groups[j])return Number(j);return Math.max(0,groups.findIndex(g=>g.states[arm].complete))}
+function usable(g){return g.states[arm].complete&&g.members.every(id=>!removed.has(id))}
+function count(f){return f.groups.filter(usable).length}
+function paths(s,p,controlId){
+ let ref=p.refs[arm],lost=controlId&&removed.has(p.id),src=s.rank?('重排第 '+s.rank+' 名'):'出题原文 · 前十外';
+ let label=ref||(p.in_chunk?.[arm]?'压缩时省略':'未入选或已省略');
+ if(!ref&&p.in_chunk&&!p.in_chunk[arm])label='未进入本组';
+ return '<article class="quote '+(!ref?'dropped':lost?'cut':'')+'"><div class="row"><div class="flex">'+chip(arm+' · '+label,ref&&!lost?'ok':'warn')+'<strong>'+esc(s.source)+'</strong></div>'+(ref&&controlId?'<button class="ctrl remove" data-id="'+esc(p.id)+'">'+(lost?'放回原句':'试着移除')+'</button>':'')+'</div><div class="sub">'+esc(s.title)+'　·　'+esc(s.locator)+'</div><p>'+esc(p.text)+'</p><div class="row"><small>'+src+' · 原单元 '+p.no+'</small><div class="flex">'+(ref?href('../extract50/index.html#'+q.id+'/'+arm+'/'+ref,'查看本组上下文'):'')+href(s.local_href,'本地原件')+href(s.url,'参考网站')+'</div></div>'+
+ '<details><summary>坐标与原文编号</summary><div class="trace mono">'+esc(s.chunk_id)+'<br>Chunk 正文 ['+p.start+', '+p.end+')　清洗文本 ['+p.parent_start+', '+p.parent_end+')　加载文本 ['+p.loaded_start+', '+p.loaded_end+')<br>'+A.map(k=>k+' · '+(p.refs[k]||'不可见')).join('　')+'</div></details></article>';
+}
+function renderEvidence(){
+ const f=q.facts[fi],g=f.groups[gi];
+ history.replaceState(null,'','#'+q.id+'/'+arm+'/'+(fi+1)+'/'+(gi+1));
+ $('facts').innerHTML=q.facts.map((fact,i)=>'<button class="fact" aria-pressed="'+(i===fi)+'"><b>F'+(i+1)+'</b><span>'+esc(fact.text)+'<small>'+esc(fact.accept)+'</small></span>'+chip(count(fact)+' / '+fact.groups.length+' 组',count(fact)?'ok':'warn')+'</button>').join('');
+ Array.from($('facts').children).forEach((b,i)=>b.onclick=()=>{fi=i;gi=indexOfGroup(null);renderEvidence()});
+ $('factTitle').textContent='02　F'+(fi+1)+' 的充分证据';
+ $('restore').disabled=!removed.size;
+ $('factTitle').textContent='02　F'+(fi+1)+' 的充分证据'+(removed.size?' · 移除练习中':'');
+ control('groups',f.groups.map((t,i)=>[i,'组合 '+(i+1)+' · '+(usable(t)?'齐全':t.states[arm].complete?'练习中移除':'不全')]),gi,v=>{gi=v;renderEvidence()});
+ const n=q.facts.filter(count).length, total=q.facts.length, intact=usable(g);
+ let statusText=removed.size?'练习中已移除 '+removed.size+' 条原句。仍能回答 '+n+' / '+total+' 个问点。'+(n===0?'应说明证据不足。':n===total?'仍可完整作答。':'应仅回答可支持的部分。'):(intact?'本组可以看到所需的全部原句。':'虚线框里的文字仅供回查，不能用于本组回答。');
+ if(!intact&&count(f))statusText+=' 当前问点另有 '+count(f)+' 组完整依据。';
+ $('experiment').innerHTML='<div class="guide '+(intact&&!removed.size?'ok':'warn')+'">'+esc(statusText)+'</div>';
+ $('evidence').innerHTML=g.members.map(k=>paths(...units.get(k),true)).join('<div class="and">＋　与上一条联合使用</div>');
+ document.querySelectorAll('.remove').forEach(el=>el.onclick=()=>{const key=el.dataset.id;if(removed.has(key))removed.delete(key);else removed.add(key);renderEvidence()})
+}
+function example(){
+ let c=q.contrast,e=$('example');e.hidden=!c;if(!c){e.replaceChildren();return}
+ e.innerHTML='<h3>03　只引用下面这些话，够答完整题吗？</h3><p class="sub">先判断缺少哪个关系或条件。以下片段取自 A 组，标签标明当前组能否看到。</p>'+c.parts.map(p=>paths(c,p,false)).join('')+'<details id="reason"><summary>展开对照说明</summary><p class="guide warn">'+esc(c.reason)+'</p></details>'
+}
+$('restore').onclick=()=>{removed.clear();renderEvidence()};
+$('reset').onclick=()=>{reset();filter()};
+$('prev').onclick=()=>go(visible[visible.indexOf(q)-1].id,arm);
+$('next').onclick=()=>go(visible[visible.indexOf(q)+1].id,arm);
+$('search').oninput=filter;
+for(const id of ['set','filter','category'])$(id).onchange=filter;
+function init(){let [id,a,f,g]=location.hash.slice(1).split('/');go(id,a,Number(f)-1,g?Number(g)-1:null)}
+init();window.addEventListener('hashchange',init);
+</script></body></html>

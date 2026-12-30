@@ -1,0 +1,30 @@
+{"id":"P01","seed_chunk_id":"ai-e1257adfd0c8eb82ecaf:card#c001","entity":"ABO 血型","intent":"purpose","style":"标准术语","task":"询问输血前核对供血者与受血者 ABO 血型的主要目的。","mode":"context","priority":1}
+{"id":"P02","seed_chunk_id":"cn-ccnu:1#c002","entity":"肌酸激酶","intent":"abnormal_cause","style":"口语","task":"用抽血前刚做过高强度运动的场景，问这能否解释肌酸激酶偏高。","mode":"context","priority":1}
+{"id":"P03","seed_chunk_id":"cn-shaoxing:p13t1r2#c001","entity":"血钾","intent":"reference_range","style":"指定来源","task":"在问题中写明绍兴市人民医院，询问该院参考区间表中 10 岁儿童的血钾参考范围。","mode":"context","priority":1}
+{"id":"P04","seed_chunk_id":"add-glucose:8#c001","entity":"空腹血糖","intent":"preparation","style":"同义词","task":"用“空腹查血糖”的说法，询问按美国 NIDDK 的说明，抽血前至少要空腹多久。","mode":"context","priority":1}
+{"id":"P05","seed_chunk_id":"h3-apob:indicator#c001","entity":"ApoB","intent":"definition","style":"缩写","task":"保留 ApoB 缩写，问血脂报告里的这一数值反映了脂蛋白颗粒的哪方面信息。","mode":"context","priority":1}
+{"id":"P06","seed_chunk_id":"mp-d-dimer-test:7#c001","entity":"D-二聚体","intent":"abnormal_meaning","style":"口语","task":"问能否只凭 D-二聚体升高判断血栓具体长在哪里。","mode":"context","priority":1}
+{"id":"P07","seed_chunk_id":"add-thyroid:4#c001","entity":"游离甲状腺素","intent":"comparison","style":"标准术语","task":"问游离型和结合型甲状腺素中，哪一种可以直接进入人体组织。","mode":"context","priority":1}
+{"id":"P08","seed_chunk_id":"mp-calprotectin-stool-test:2#c001","entity":"粪便钙卫蛋白","intent":"discovery","style":"描述性","task":"从区分炎症性肠病和肠易激综合征的需求出发，问哪项粪便炎症指标能辅助鉴别，题中不要出现指标名。","mode":"context","priority":1}
+{"id":"P09","seed_chunk_id":"cn-qd8:p93t1r2#c001","entity":"尿免疫固定电泳","intent":"specimen","style":"指定来源","task":"在问题中明确青岛市第八人民医院，问该院做尿免疫固定电泳至少要留多少毫升尿。","mode":"context","priority":1}
+{"id":"P10","seed_chunk_id":"ai-c21bd2b114faa8c29426:card#c001","entity":"尿亚硝酸盐","intent":"physiology","style":"标准术语","task":"问尿检中测出的亚硝酸盐是怎样在尿液里形成的，只问形成机制。","mode":"context","priority":1}
+{"id":"P11","seed_chunk_id":"v2ta-hbtest:6#c001","entity":"乙肝三联筛查","intent":"discovery","style":"指定来源","task":"明确美国疾控中心（CDC）这一来源，问其推荐的乙肝三联筛查包括哪三项检测。","mode":"context","priority":1}
+{"id":"P12","seed_chunk_id":"h3-amylase_total:indicator#c001","entity":"淀粉酶","intent":"physiology","style":"口语","task":"用日常说法，问身体里哪两个地方是产生淀粉酶的主要来源。","mode":"context","priority":1}
+{"id":"P13","seed_chunk_id":"v2cn-bj-cbc:1#c001","entity":"外周血分类","intent":"purpose","style":"同义词","task":"用“白细胞分类涂片”这个别名，问血常规机器已经做过五分类后再人工看涂片有什么用。","mode":"context","priority":1}
+{"id":"P14","seed_chunk_id":"mp-uric-acid-test:7#c001","entity":"血尿酸","intent":"abnormal_cause","style":"口语","task":"只问哪些肉类或海鲜吃得太多可能让血尿酸升高，不涉及治疗。","mode":"context","priority":1}
+{"id":"P15","seed_chunk_id":"cn-tsinghua:1#c001","entity":"肿瘤标志物","intent":"abnormal_meaning","style":"口语","task":"从看体检单的角度，问只凭肿瘤标志物升高能否确定患癌。","mode":"scenario","priority":1}
+{"id":"P16","seed_chunk_id":"mp-cortisol-test:4#c001","entity":"皮质醇","intent":"specimen","style":"口语","task":"从不想抽血的角度，询问除了血液外还能用哪些样本测皮质醇。","mode":"scenario","priority":1}
+{"id":"P17","seed_chunk_id":"h3-mcv:indicator#c001","entity":"MCV","intent":"definition","style":"缩写","task":"用看血常规报告的语气，问 MCV 这个缩写代表什么指标，题中只写缩写。","mode":"scenario","priority":1}
+{"id":"P18","seed_chunk_id":"h3-ferritin:indicator#c001","entity":"铁蛋白","intent":"discovery","style":"描述性","task":"想了解身体储存了多少铁，问抽血通常会看哪项储铁相关指标，题中不要写出指标名。","mode":"scenario","priority":1}
+{"id":"P19","seed_chunk_id":"cn-suzhou:1#c001","entity":"白带常规","intent":"preparation","style":"指定来源","task":"明确苏州科技城医院，问该院建议把白带常规安排在月经周期的哪个阶段。","mode":"scenario","priority":1}
+{"id":"P20","seed_chunk_id":"ai-d44a1e2d6c72359ec2fd:card#c001","entity":"NT-proBNP","intent":"definition","style":"缩写","task":"用化验单上的 NT-proBNP 缩写，询问它是哪种前体分解后产生的片段。","mode":"scenario","priority":1}
+{"id":"P21","seed_chunk_id":"ai-aec2dbd2efdaa6ab05f5:card#c001","entity":"超敏C反应蛋白","intent":"purpose","style":"缩写","task":"使用 hs-CRP 这个缩写，问体检中这一项常用来辅助评估哪类疾病的风险。","mode":"context","priority":2}
+{"id":"P22","seed_chunk_id":"v2ta-hpvresults:2#c001","entity":"HPV","intent":"abnormal_meaning","style":"口语","task":"用宫颈筛查连续多年为阴性后转阳的情境，问 HPV 转阳是否一定代表最近才感染。","mode":"context","priority":2}
+{"id":"P23","seed_chunk_id":"ai-a47278558b26de6c2587:card#c001","entity":"DOB","intent":"definition","style":"缩写","task":"明确是碳 13 尿素呼气试验，询问报告中的 DOB 值反映了什么变化。","mode":"context","priority":2}
+{"id":"P24","seed_chunk_id":"mp-platelet-tests:1#c001","entity":"血小板计数","intent":"comparison","style":"标准术语","task":"问血小板计数和血小板功能检查所评估的内容有什么区别。","mode":"context","priority":2}
+{"id":"P25","seed_chunk_id":"v2cn-nhc-va:p8#c001","entity":"粪便隐血试验","intent":"specimen","style":"指定来源","task":"明确依据 WS/T 662—2020《临床体液检验技术要求》，问做粪便隐血试验每次宜从大便的几个部位取样。","mode":"context","priority":2}
+{"id":"P26","seed_chunk_id":"h3-anti_mullerian_hormone:indicator#c001","entity":"抗缪勒管激素","intent":"preparation","style":"缩写","task":"只用 AMH 缩写，问抽血查这项激素对月经周期的时间要求是否严格。","mode":"context","priority":2}
+{"id":"P27","seed_chunk_id":"cn-sysu7:p5t1r30#c001","entity":"总胆红素","intent":"reference_range","style":"指定来源","task":"明确中山大学附属第七医院，问该院检验科手册列出的总胆红素参考范围。","mode":"context","priority":2}
+{"id":"P28","seed_chunk_id":"h3-esr:indicator#c001","entity":"红细胞沉降率","intent":"definition","style":"同义词","task":"用“血沉”这一常用说法，问这项检查具体测的是什么。","mode":"scenario","priority":2}
+{"id":"P29","seed_chunk_id":"mp-lipase-tests:2#c001","entity":"脂肪酶","intent":"purpose","style":"标准术语","task":"问血清脂肪酶检测尤其常用于辅助诊断哪种急性胰腺疾病。","mode":"scenario","priority":2}
+{"id":"P30","seed_chunk_id":"mp-sweat-test-for-cystic-fibrosis:1#c001","entity":"汗液氯离子","intent":"discovery","style":"描述性","task":"询问为排查囊性纤维化做汗液试验时主要检测汗中的哪种离子，题中不要出现离子名。","mode":"scenario","priority":2}

@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MedLens · 医学检索对照实验室</title>
+<style>
+:root{--ink:#122f36;--muted:#526d75;--teal:#006b62;--mint:#e1f4ee;--indigo:#5141a1;--lilac:#efecff;--line:#d9e5e3;--bg:#f3f7f6;--mono:Consolas,'Cascadia Code',monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.58 'Segoe UI','Microsoft YaHei',sans-serif}
+header{background:#12363c;color:white}
+header>div,main{width:min(1430px,94%);margin:auto}
+header>div{padding:14px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(22px,2vw,29px);letter-spacing:-.5px}
+h2{font-size:17px}h3{font-size:14px}
+p,small,footer,.muted{color:var(--muted)}small,footer{font-size:12px}
+.flex,.spread,.nav,.stats,.brand,.route{display:flex;align-items:center;gap:12px}
+.spread{justify-content:space-between}
+.flex,.spread{flex-wrap:wrap}
+.brand{font-size:20px;font-weight:680}
+.brand i{display:grid;place-items:center;width:29px;height:29px;border-radius:8px;background:#84dfc9;color:#12363c;font:700 24px/1 Arial}
+.brand small{border-left:1px solid #53777b;padding-left:14px;color:#d6e5e6;font-size:13px;font-weight:400}
+a{color:var(--teal);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+header a{font-weight:400;font-size:13px;color:#e1f0ed}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #c7d9d6;border-radius:7px;padding:7px 11px}
+button,select{cursor:pointer}
+button:hover:not(:disabled),a.chip:hover{background:#ecf8f4;color:var(--teal)}
+button:disabled{cursor:default;opacity:.46}
+:focus-visible{outline:3px solid #c17600;outline-offset:-2px}
+.top{padding:23px 0 19px}
+.top p{margin-top:3px}
+.stats{gap:0}
+.stats div{padding:0 19px;border-left:1px solid #ccddda}
+.stats b,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.stats b{font-size:22px;line-height:1.3;display:block}
+.nav{gap:26px;border-bottom:1px solid #ccddda;margin-bottom:16px}
+.nav a{padding:9px 1px;border-bottom:3px solid transparent;margin-bottom:-1px;color:#47666c;font-size:15px}
+.nav a[aria-current]{color:var(--teal);border-color:currentColor}
+.nav small{margin-left:auto}
+.box{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 4px #143d4404;min-width:0}
+.pad{padding:18px 20px}
+.tools{padding:13px 16px;margin-bottom:14px}
+.tools label,.semi{font-weight:650}
+#question{flex:1;background:#f8faf9;min-width:100px;max-width:100%;font-weight:600;font-size:15px}
+#prev,#next{min-width:38px;font-size:18px;line-height:1.3;padding:6px}
+#lex{margin-top:11px;gap:8px}
+.chip,.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:5px;padding:2px 7px;white-space:nowrap}
+.chip{font-weight:600;border:1px solid #c8e5dc;background:#f2faf7}
+.chip span{font:12px var(--mono);color:#496864}
+.badge{font-weight:600;background:#eef3f4;color:#485f68}
+.good,.b-tag{background:var(--mint);color:var(--teal)}
+.mid{background:#fbf0d7;color:#805600}
+.no{background:#fbe8e4;color:#973f2b}
+.f-tag{color:var(--indigo);background:var(--lilac)}
+#both{margin-left:auto;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.19fr);gap:14px;align-items:start}
+.ranking{overflow:hidden;--accent:var(--teal);--tint:#ebf8f4}
+.ranking.f{--accent:var(--indigo);--tint:#f3f1ff}
+.route{padding:15px 15px 12px;gap:9px;border-bottom:1px solid var(--line)}
+.route h2{color:var(--accent)}
+.route small{margin-left:auto}
+.route i{height:17px;width:5px;border-radius:3px;background:var(--accent)}
+.scroll{max-height:clamp(430px,60vh,760px);overflow:auto;scrollbar-width:thin;scrollbar-color:#acc8c2 transparent}
+.hit{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;padding:12px 13px 12px 9px;border-radius:0;text-align:left;border:0;border-bottom:1px solid #e6edec;border-left:3px solid transparent;line-height:1.45}
+.hit:last-child{border-bottom:0}
+.hit[aria-pressed=true],.hit:hover:not(:disabled){background:var(--tint);border-left-color:var(--accent);color:var(--ink)}
+.hit .index{font:13px var(--mono);color:var(--muted);text-align:center}
+.hit[aria-pressed=true] .index{color:var(--accent);font-weight:bold}
+.hit strong{font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.hit .line{display:flex;align-items:center;gap:6px;margin-top:4px}
+.hit .line small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hit .line .badge{padding:1px 5px;font-size:11px}
+.hit .num{color:var(--accent);font-weight:600;font-size:13px}
+.hint{font-size:12px;padding:11px 15px;border-top:1px solid var(--line);background:#fafcfc}
+.detail{padding:17px 18px;overflow-wrap:anywhere}
+.detail h2{margin:9px 0 3px;line-height:1.42}
+.detail .source{font-size:12px;line-height:1.6}
+.detail a{font-size:12px}
+.body{margin-top:11px;border:1px solid #dfe9e7;background:#f8fbfa;border-radius:8px;line-height:1.8;padding:12px;white-space:pre-wrap;max-height:235px;overflow:auto}
+.review{font-size:13px;margin:11px 0;color:#35525b}
+.review .badge{margin-right:6px}
+.rule{height:1px;background:var(--line);margin:14px 0}
+.contrib{display:grid;align-items:center;grid-template-columns:minmax(5em,1fr) minmax(4em,1.5fr) auto;gap:9px;margin:8px 0;font-size:13px}
+.track{background:#e5edec;overflow:hidden;height:9px;border-radius:6px}
+.track i{display:block;border-radius:6px;height:100%;background:#159380}
+.detail small{display:block}
+.help{margin:15px 0 0;padding:12px 16px;font-size:13px;color:#3c5b60}
+.help b{color:var(--ink)}
+#termsTop{margin-bottom:14px}
+#word{min-width:145px;max-width:100%}
+#lookup{width:min(190px,100%)}#lookupHint{font-size:12px;color:#225660}
+#lookupForm{gap:6px}#lookupForm button{background:var(--teal);color:white;border-color:var(--teal)}
+#matches:empty{display:none}#matches{gap:6px;margin-top:9px}
+#summary p{margin-top:8px}
+#termsTop p{font-size:13px;margin-top:8px}
+#steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+#steps>div{padding:14px 15px}
+#steps b{font-size:23px;color:var(--teal);display:block;overflow-wrap:anywhere}
+#postGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);gap:14px;align-items:start}
+.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:13px}
+th,td{padding:10px 13px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:#47676b;background:#f4f8f7;font-weight:600;white-space:nowrap}
+tbody tr:last-child td{border:0}
+td:first-child{padding-left:16px}
+td button{border:0;color:var(--teal);padding:2px;background:transparent;font-weight:600;text-align:left}
+tr.active td{background:#e3f4ee}
+#postGrid td button{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#postGrid .spread{gap:6px}
+#postBox{overflow:hidden}
+#postBox>div.spread{padding:12px 15px}
+#postBox .pager{border-top:1px solid var(--line)}
+.pager button{font-size:12px}
+.math{background:#edf7f4;border-radius:8px;padding:12px 14px;line-height:1.8;margin-top:10px;font:13px/1.9 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;color:#124a46}
+details{margin-top:15px;font-size:13px}
+summary{cursor:pointer;font-weight:650}
+details p{margin:7px 0}
+#summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+#summary h2{margin-bottom:10px}
+#summary b{font-size:23px;font-family:var(--mono)}
+#summary p{font-size:13px}
+.dist{display:flex;margin:10px 0;height:12px;overflow:hidden;border-radius:5px;background:var(--bg)}
+#summary .good,.dist .good{background:#188677}
+#summary .mid,.dist .mid{background:#e2ad53}
+#summary .no,.dist .no{background:#cc7566}
+#overview table{min-width:750px}
+#overview td:nth-child(2){width:29%}
+#overview td:nth-child(3),#overview td:nth-child(4){width:26%}
+#overview td .badge{margin-top:5px}
+#overview td strong{overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#overview td.num{text-align:center}
+footer{padding:20px 0 30px}
+@media(max-width:1120px){
+ .grid{grid-template-columns:1fr 1fr}
+ .grid>.detail{grid-column:1/-1}
+ .scroll{max-height:325px}
+ .stats div{padding:0 11px}
+ .stats b{font-size:18px}
+ #postGrid{grid-template-columns:1fr}
+}
+@media(max-width:750px){
+ .brand small,.nav small{display:none}
+ .nav{gap:18px}
+ .nav a{font-size:14px}
+ .top{padding:14px 0}
+ .stats{justify-content:space-between;width:100%}
+ .stats div{padding:0 6px}
+ .stats div:first-child{border:none;padding-left:0}
+ .stats b{font-size:17px}
+ .stats small{font-size:11px}
+ .tools{padding:12px}
+ .tools .flex{gap:8px}
+ #question{order:3;flex-basis:100%;font-size:14px}
+ #prev{margin-left:auto}
+ #both{width:100%;margin-left:0}
+ #steps{grid-template-columns:1fr 1fr}
+ .grid,#summary{grid-template-columns:1fr}
+ .grid>.detail{grid-column:1}
+ .pad,.detail{padding:14px}
+ .scroll{max-height:244px}
+ .route{padding:11px 12px}
+ .hit{padding:9px 11px 9px 5px}
+ .body{max-height:280px}
+ .tablewrap th,.tablewrap td{padding:8px 7px}
+ .tablewrap table{font-size:12px}
+ #postGrid table{min-width:344px}
+ .hint{font-size:12px;padding:8px 12px}
+ #summary .spread{gap:8px}
+}
+</style>
+</head>
+<body>
+<header><div class="spread"><div class="brand"><i aria-hidden="true">+</i> MedLens <small>医学检验知识库　/　05</small></div>
+<div class="flex"><a href="../faiss/index.html">向量实验室</a><a href="../../../docs/05-bm25.md">学习笔记 ↗</a></div></div></header>
+<main>
+<div class="top spread">
+  <div><h1>医学检索对照实验室</h1><p>用同一批分块，比较医学词项匹配和向量语义检索。</p></div>
+  <div class="stats" id="stats"></div>
+</div>
+<nav class="nav" aria-label="实验视图">
+  <a id="navCompare" href="#q=1">检索对照</a>
+  <a id="navTerms" href="#terms">倒排索引拆解</a>
+  <a id="navOverview" href="#overview">八问总览</a>
+  <small>本机快照 · 离线回放</small>
+</nav>
+<section id="compare" aria-label="同题检索对照">
+  <div class="box tools">
+    <div class="flex">
+      <label for="question">示例问题</label>
+      <select id="question"></select>
+      <button type="button" id="prev" title="上一题" aria-label="上一题">←</button>
+      <button type="button" id="next" title="下一题" aria-label="下一题">→</button>
+      <select id="topK" aria-label="显示前几项"><option value="10">前 10 条</option><option value="5">前 5 条</option><option value="3">前 3 条</option></select>
+    </div>
+    <div class="flex" id="lex"></div>
+  </div>
+  <div class="grid">
+    <section class="box ranking">
+      <div class="route"><i></i><h2>BM25S</h2><span>稀疏检索</span><small>BM25 得分</small></div>
+      <div class="scroll" id="bm25"></div>
+      <p class="hint">BM25 累加命中词的贡献。只有部分词命中也可能获得高分。</p>
+    </section>
+    <section class="box ranking f">
+      <div class="route"><i></i><h2>FAISS</h2><span>稠密检索</span><small>余弦相似度</small></div>
+      <div class="scroll" id="faiss"></div>
+      <p class="hint">BGE-M3 将文本转成单位向量。相近指标也可能出现在前列。</p>
+    </section>
+    <article id="detail" class="box detail" aria-live="polite" tabindex="-1"></article>
+  </div>
+  <div class="help box"><b>比较方法</b>　选中任意结果，对照标题、正文和所问的具体含义。“同块”指另一列在当前展示范围内也返回了同一 Chunk ID。两路分值量纲不同，请在各自列内看排名。仅前 3 条附 AI 盲审，供样例复核，未做医学金标准标注。</div>
+</section>
+<section id="terms" hidden aria-label="倒排索引">
+  <div class="box pad" id="termsTop">
+    <div class="flex"><label class="semi" for="word">示例词项</label><select id="word"></select>
+    <form class="flex" id="lookupForm"><input id="lookup" placeholder="全词表检索，如 肌酐" aria-label="从全词表查找词项" autocomplete="off" maxlength="100"><button type="submit">查词</button></form><span class="muted">试一试</span><div id="examples" class="flex"></div></div>
+    <div id="matches" class="flex" aria-live="polite"></div><p>可以查询全库的单个词项。点击倒排列表中的分块，查看词频和文档长度如何影响得分。整句查询使用本地 BM25 命令。</p>
+  </div>
+  <div id="steps"></div>
+  <div id="postGrid">
+    <section class="box" id="postBox">
+      <div class="spread"><h2>倒排列表</h2><small>按索引行号展示，行号从 0 开始</small></div>
+      <div class="tablewrap"><table><thead><tr><th>行号</th><th>分块标题</th><th title="词频">TF</th><th title="文档长度">DL</th><th>贡献</th></tr></thead><tbody id="posts"></tbody></table></div>
+      <div class="spread pager"><button id="prevPage">上一页</button><small id="pages"></small><button id="nextPage">下一页</button></div>
+    </section>
+    <article class="box detail" id="postDetail" aria-live="polite" tabindex="-1"></article>
+  </div>
+  <details class="box pad" open><summary>稀疏矩阵怎样存下这张表？</summary><p id="structure"></p>
+    <p>每个词对应一列。<code>indptr</code> 定位这一列的起止位置，<code>indices</code> 记录命中文档行号，<code>data</code> 存放该词对该文档预先算好的得分贡献。上表额外展示 TF 和 DL，方便复算。查询时把相关列相加，再选出高分分块。</p>
+    <p id="cost"></p>
+  </details>
+</section>
+<section id="overview" hidden aria-label="八问总览">
+  <div id="summary"></div>
+  <div class="box pad">
+    <h2>同一问题，第一条证据给了什么？</h2>
+    <p>选择问题回到双列排名。共同命中数只衡量结果重叠，无法判断哪个列表更有用。</p>
+    <div class="tablewrap"><table><thead><tr><th>序号</th><th>示例问题</th><th>BM25S 第 1 条</th><th>FAISS 第 1 条</th><th>共同命中<br>Top 10</th></tr></thead><tbody id="overviewRows"></tbody></table></div>
+  </div>
+  <div class="box help"><b>AI 盲审口径</b>　对两路前三名按题去重，隐藏检索方法与名次。有一条明确的可引用信息即可判为直接支持，相关但缺少关键关系记部分支持，其余记不支持。同一块在两路中各计一次。AI 盲审仅用于定位差异，八组问题无法估算全库召回率或临床准确率。</div>
+</section>
+<footer>MedLens · 本机研究材料。页面仅展示保存的示例，不发送查询请求。检验资料请回查原始出处。</footer>
+</main>
+<script type="application/json" id="data">__BM25_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {stats:s,rows,queries,terms,examples:sampleTerms}=JSON.parse($('data').textContent);
+const F=n=>Number(n).toLocaleString('en-US'), dec=(n,d=4)=>Number(n).toFixed(d);
+const el=(tag,text='',cls='')=>{
+ const n=document.createElement(tag);n.textContent=text;n.className=cls;return n;
+};
+const btn=(text,fn,cls='')=>{
+ const b=el('button',text,cls);b.type='button';b.addEventListener('click',fn);return b;
+};
+const link=(label,url,cls='')=>{const n=el('a',label,cls);n.href=url;return n};
+const collections={medlineplus:'MedlinePlus',china_pdf:'国内手册与标准',china_web:'国内网页',international_web:'国际机构',health3:'Health3',ai_curated:'AI 整理稿'};
+const source=r=>collections[r.source]||r.source;
+const title=r=>r.heading&&r.title&&r.title!==r.heading?(r.source==='china_pdf'?r.heading:r.title+' · '+r.heading):(r.heading||r.title||r.id);
+const routes=['bm25','faiss'],labels={bm25:'BM25S',faiss:'FAISS'};
+const grades=['不支持','部分支持','直接支持'],tones=['no','mid','good'];
+const rated=x=>Number.isInteger(x?.review?.grade)&&x.review.grade>=0&&x.review.grade<=2;
+const mark=x=>rated(x)?el('span',grades[x.review.grade],'badge '+tones[x.review.grade]):el('span','未评阅','badge');
+const rank=(list,row)=>list.findIndex(h=>h.row===row)+1;
+const wordHref=t=>'#terms&word='+encodeURIComponent(t);
+const safeTerm=t=>Object.hasOwn(terms,t)?terms[t]:{df:0,idf:0,postings:[]};
+let qi=0,k=10,word='',page=0;
+const pageSize=8;
+for(const [name,n] of [['入库分块',F(s.chunks)],['去重词项',F(s.vocabulary)],['非零权重',F(s.nnz)],['平均词数',dec(s.avgdl,2)]]){
+ const box=el('div');box.append(el('b',n),el('small',name));$('stats').append(box);
+}
+queries.forEach((q,i)=>$('question').add(new Option((i+1)+'  ·  '+q.text,i)));
+const wordList=Object.keys(terms);
+for(const w of sampleTerms)$('word').add(new Option(w+'  ·  DF '+F(terms[w].df),w));
+const input=$('lookup'), matches=$('matches');
+function alternatives(){
+ const v=input.value.trim().normalize("NFKC").toLowerCase();
+ matches.replaceChildren();
+ if(!v)return;
+ const found=wordList.filter(t=>terms[t].df && t.includes(v)).sort((a,b)=>a.length-b.length||terms[b].df-terms[a].df);
+ matches.append(el('small',found.length?'词表包含 '+F(found.length)+' 项，选词查看':'词表中没有这个写法，请试试完整指标名或缩写。'));
+ for(const t of found.slice(0,8))matches.append(link(t+' · '+F(terms[t].df),wordHref(t),'chip'));
+}
+input.oninput=alternatives;
+$('lookupForm').onsubmit=e=>{
+ e.preventDefault();
+ const word=input.value.trim().normalize("NFKC").toLowerCase();
+ if(word&&Object.hasOwn(terms,word))location.hash=wordHref(word);
+ else alternatives();
+};
+for(const w of ['间接胆红素','升高','标本','ca19-9'])if(wordList.includes(w))$('examples').append(link(w,wordHref(w),'chip'));
+function chunk(parent,i){
+ const r=rows[i];
+ parent.append(el('h2',title(r)));
+ const loc=[source(r),r.source==='china_pdf'&&r.title!==r.heading?r.title:null,r.loc,'第 '+r.part+' 块'].filter(Boolean);
+ parent.append(el('div',loc.join(' · '),'source muted'),el('div',r.id+'  ·  DL '+F(r.dl),'source num muted'));
+ const text=el('div',r.text,'body');text.tabIndex=0;text.setAttribute('aria-label','参与检索的分块原文');
+ const foot=el('div','','spread');
+ foot.append(el('small','实际入库文本 · 行 '+i),link('回到分块 ↗','../../chunks/index.html#id='+encodeURIComponent(r.parent)+'&part='+Number(r.part)));
+ parent.append(text,foot);
+}
+function focusDetail(n){
+ if(matchMedia('(max-width:1120px)').matches){n.focus({preventScroll:true});n.scrollIntoView({block:'start'})}
+}
+function pick(side,i,user=false){
+ const q=queries[qi],hit=q[side][i],d=$('detail');
+ d.replaceChildren();
+ const bar=el('div','','flex');
+ for(const name of routes){
+  const position=rank(q[name],hit.row);
+  bar.append(el('span',labels[name]+(position?'  #'+position:'  未进前 10'),'badge '+(name==='bm25'?'b-tag':'f-tag')));
+  [...$(name).children].forEach((node,z)=>{
+   if(node.tagName==='BUTTON')node.setAttribute('aria-pressed',String(q[name][z].row===hit.row));
+  });
+ }
+ d.append(bar);
+ chunk(d,hit.row);
+ if(rated(hit)){
+  const rev=el('div','','review');rev.append(mark(hit),document.createTextNode('AI 盲审 · '+hit.review.note));d.append(rev);
+ }
+ const bm=q.bm25.find(h=>h.row===hit.row),dense=q.faiss.find(h=>h.row===hit.row);
+ d.append(el('div','','rule'));
+ if(bm){
+  const head=el('div','','spread');
+  head.append(el('h3','BM25 词项贡献'),el('strong','合计 '+dec(bm.score),'num'));
+  d.append(head);
+  const seen=new Set();
+  for(const t of q.tokens){
+   if(seen.has(t))continue;
+   seen.add(t);
+   const v=Number(Object.hasOwn(bm.terms,t)?bm.terms[t]:0),amount=el('div','','contrib');
+   const track=el('div','','track'),fill=el('i');
+   fill.style.width=Math.min(100,100*v/bm.score)+'%';
+   track.append(fill);
+   amount.append(link(t,wordHref(t)),track,el('span',dec(v),'num'));d.append(amount);
+  }
+  d.append(el('small','条长表示该词占本块 BM25 得分的比例。点词查看倒排记录。'));
+ }
+ if(dense){
+  const f=el('div','','spread');
+  f.style.marginTop='10px';f.append(el('h3','FAISS 余弦相似度'),el('strong',dec(dense.score,6),'num'));
+  d.append(f,el('small','查询与分块的单位向量做内积，使用完整问题编码。'));
+ }
+ if(user)focusDetail(d);
+}
+function drawCompare(){
+ const q=queries[qi];$('question').value=String(qi);
+ $('navCompare').href='#q='+(qi+1);
+ $('lex').replaceChildren(el('small','查询分词 · 词旁数字为 DF'));
+ for(const t of q.tokens){
+  const info=safeTerm(t),a=link(t,wordHref(t),'chip');
+  a.append(el('span',info.df?F(info.df):'未入词表'));
+  a.title='查看倒排列表 · '+t+' / IDF '+dec(info.idf);
+  $('lex').append(a);
+ }
+ const shared=q.bm25.slice(0,k).filter(x=>rank(q.faiss.slice(0,k),x.row)).length;
+ $('lex').append(el('strong','前 '+k+' 条共同命中 '+shared+' 块','semi'));
+ $('lex').lastElementChild.id='both';
+ for(const side of routes){
+  const other=q[side==='bm25'?'faiss':'bm25'].slice(0,k);
+  const list=$(side);list.replaceChildren();list.scrollTop=0;
+  for(const [i,hit] of q[side].slice(0,k).entries()){
+   const r=rows[hit.row],otherRank=rank(other,hit.row);
+   const n=btn('',()=>pick(side,i,true),'hit');
+   const desc=el('span'),line=el('span','','line');
+   desc.append(el('strong',title(r)));
+   line.append(el('small',source(r)));
+   if(otherRank)line.append(el('span','同块 #'+otherRank,'badge'));
+   if(rated(hit))line.append(mark(hit));
+   desc.append(line);n.title=title(r)+' · '+r.loc;
+   n.append(el('span',String(i+1).padStart(2,'0'),'index'),desc,el('span',dec(hit.score),'num'));
+   list.append(n);
+  }
+  if(!list.childElementCount)list.append(el('p','没有命中文档。','pad'));
+ }
+ if(q.bm25.length||q.faiss.length)pick(q.bm25.length?'bm25':'faiss',0);
+ else $('detail').replaceChildren(el('p','本题无命中。'));
+}
+function selectPost(n,user=false){
+ const rec=safeTerm(word),[i,tf,weight]=rec.postings[n],r=rows[i],d=$('postDetail');
+ d.replaceChildren();
+ [...$('posts').children].forEach((tr,j)=>{
+  const active=page*pageSize+j===n;tr.classList.toggle('active',active);
+  tr.querySelector('button').setAttribute('aria-pressed',String(active));
+ });
+ const titleBar=el('div','','spread');
+ titleBar.append(el('h3','词项「'+word+'」对该块的贡献'),el('strong',dec(weight,6),'num'));
+ const norm=s.k1*(1-s.b+s.b*r.dl/s.avgdl);
+ const math=[
+  '列号 '+rec.column+' · 倒排区间 ['+rec.offset+', '+(rec.offset+rec.df)+') · 当前行 '+i,
+  'IDF = ln(1 + (N − DF + 0.5) / (DF + 0.5)) = '+dec(rec.idf),
+  'K = '+s.k1+' × (1 − '+s.b+' + '+s.b+' × '+r.dl+' / '+dec(s.avgdl,3)+') = '+dec(norm),
+  '贡献 ≈ '+dec(rec.idf)+' × '+tf+' / ('+tf+' + '+dec(norm)+') = '+dec(weight)
+ ];
+ d.append(titleBar,el('div',math.join('\n'),'math'),el('small','BM25S · '+s.method+'，k₁ = '+s.k1+'，b = '+s.b+'。显示数字经四舍五入。'));
+ chunk(d,i);
+ if(user)focusDetail(d);
+}
+function drawTerms(){
+ const select=$('word');
+ if(select.options.length>sampleTerms.length)select.remove(sampleTerms.length);
+ if(!sampleTerms.includes(word))select.add(new Option(word+'  ·  DF '+F(terms[word].df),word));
+ select.value=word;
+ input.value='';matches.replaceChildren();
+ const info=safeTerm(word),list=info.postings,len=list.length;
+ const steps=$('steps');steps.replaceChildren();
+ for(const [label,value,hint] of [
+  ['01　词项',word,'查询和分块共用分词器'],
+  ['02　文档频率 DF',F(info.df),'全库 '+F(s.chunks)+' 块中包含该词的块数'],
+  ['03　逆文档频率 IDF',info.df?dec(info.idf):'—','词越稀有，区分度通常越高'],
+  ['04　命中占比',dec(info.df*100/s.chunks,2)+'%','含该词的块数 ÷ 全库块数']
+ ]){
+  const box=el('div','','box');box.append(el('small',label),el('b',value,'num'),el('small',hint));steps.append(box);
+ }
+ const a=page*pageSize,b=Math.min(a+pageSize,len);
+ $('prevPage').disabled=page===0;$('nextPage').disabled=b>=len;
+ $('pages').textContent=len?(a+1)+'–'+b+' / '+F(len):'没有倒排记录';
+ $('posts').replaceChildren();
+ for(let n=a;n<b;n++){
+  const [i,tf,w]=list[n],tr=el('tr'),td=el('td');
+  const action=btn(title(rows[i]),()=>selectPost(n,true));
+  action.title=title(rows[i]);td.append(action);
+  tr.append(el('td',i,'num'),td,el('td',tf,'num'),el('td',rows[i].dl,'num'),el('td',dec(w),'num'));
+  $('posts').append(tr);
+ }
+ if(len)selectPost(a);
+ else $('postDetail').replaceChildren(el('h2','词项「'+word+'」不在索引中'),el('p','本次查询无法从这个词获得分数贡献。全为未登录词时，稀疏检索返回空结果。'));
+}
+$('structure').textContent='行是 '+F(s.chunks)+' 个分块，列是 '+F(s.vocabulary)+' 个词项。矩阵只有 '+F(s.nnz)+' 个非零权重，占全部位置的 '+dec(100*s.nnz/(s.chunks*s.vocabulary),3)+'%。BM25S 采用按列压缩的 CSC 格式，跳过零值。';
+$('cost').textContent='本批词项共出现 '+F(s.tokens)+' 次，构建耗时 '+dec(s.build_seconds,2)+' 秒，索引文件合计 '+dec(s.index_bytes/1048576,2)+' MiB。语料、词典或参数调整后，需要重建稀疏索引。';
+function overview(){
+ for(const name of routes){
+  const hits=queries.flatMap(q=>q[name].slice(0,3)).filter(rated);
+  const counts=[0,1,2].map(g=>hits.filter(h=>h.review.grade===g).length);
+  const box=el('div','','box pad'),top=el('div','','spread');
+  top.append(el('h2',labels[name]+' · 前 3 条'),el('span','已评 '+hits.length+' 条','muted'));
+  const split=el('div','','dist'),foot=el('div','','spread');
+  for(const g of [2,1,0]){
+   const segment=el('span','',tones[g]);segment.style.width=100*counts[g]/(hits.length||1)+'%';split.append(segment);
+   const v=el('span',grades[g]+' ');v.append(el('b',counts[g]));foot.append(v);
+  }
+  const first=queries.filter(q=>rated(q[name][0]));
+  const support=first.filter(q=>q[name][0].review.grade===2).length;
+  const full=queries.filter(q=>q[name].length>=3&&q[name].slice(0,3).every(rated));
+  const useful=full.filter(q=>q[name].slice(0,3).some(h=>h.review.grade===2));
+  box.append(top,split,foot,el('p','首条直接支持 '+support+' / '+first.length+' 题　·　前三至少一条直接支持 '+useful.length+' / '+full.length+' 题'));
+  $('summary').append(box);
+ }
+ queries.forEach((q,i)=>{
+  const r=el('tr'),cell=el('td');cell.append(link(q.text,'#q='+(i+1)));r.append(el('td',i+1,'num'),cell);
+  for(const name of routes){
+   const hit=q[name][0],td=el('td');
+   if(hit){td.append(el('strong',title(rows[hit.row])),mark(hit));td.title=hit.review?.note||title(rows[hit.row])}
+   else td.textContent='未命中';
+   r.append(td);
+  }
+  r.append(el('td',q.overlap,'num'));$('overviewRows').append(r);
+ });
+}
+function navigate(){
+ const params=new URLSearchParams(location.hash.slice(1));
+ const view=params.has('terms')?'terms':params.has('overview')?'overview':'compare';
+ for(const id of ['compare','terms','overview']){
+  $(id).hidden=view!==id;
+  const nav=$('nav'+id[0].toUpperCase()+id.slice(1));
+  if(id===view)nav.setAttribute('aria-current','page');else nav.removeAttribute('aria-current');
+ }
+ if(view==='compare'){
+  const n=Number(params.get('q'))-1;
+  qi=Number.isInteger(n)&&n>=0&&n<queries.length?n:0;drawCompare();
+ }else if(view==='terms'){
+  const w=params.get('word');word=wordList.includes(w)?w:wordList.includes('间接胆红素')?'间接胆红素':wordList[0];page=0;drawTerms();
+ }
+ window.scrollTo(0,0);
+}
+$('question').onchange=e=>{location.hash='q='+(Number(e.target.value)+1)};
+$('prev').onclick=()=>{location.hash='q='+((qi+queries.length-1)%queries.length+1)};
+$('next').onclick=()=>{location.hash='q='+((qi+1)%queries.length+1)};
+$('topK').onchange=e=>{k=Number(e.target.value);drawCompare()};
+$('word').onchange=e=>{location.hash=wordHref(e.target.value)};
+$('prevPage').onclick=()=>{if(page>0){page--;drawTerms()}};
+$('nextPage').onclick=()=>{if((page+1)*pageSize<safeTerm(word).postings.length){page++;drawTerms()}};
+window.addEventListener('hashchange',navigate);
+overview();navigate();
+</script>
+</body>
+</html>

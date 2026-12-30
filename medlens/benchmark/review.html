@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MedLens · 20 道检索题的证据复核</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0;background:#f3f6f6;color:#173137;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+  main,header {width:min(100% - 32px,980px);margin:auto}
+  header,section,footer,.row {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+  header {padding:18px 0 10px;justify-content:space-between}
+  strong {font-size:18px;letter-spacing:.5px}
+  h1 {font-size:22px;line-height:1.45;margin:8px 0}
+  h2 {font-size:16px;margin:0;flex:1 1 250px}
+  p {margin:.5em 0}
+  small,#progress,.meta {color:#566d72;font-size:13px}
+  button,select,textarea {font:inherit;color:inherit;background:white;border:1px solid #b7cbcc;border-radius:7px;padding:6px 10px}
+  button,select,summary {cursor:pointer}
+  button:disabled {opacity:.42;cursor:default}
+  button:hover:enabled,select:hover {border-color:#13716d}
+  #export {background:#076661;color:white;border:0;padding:8px 16px}
+  #save {margin-bottom:18px;color:#77501a;font-size:13px}
+  #question {flex:1;min-width:135px;max-width:100%;text-overflow:ellipsis}
+  #intro {padding:14px 0}
+  #filters {border-top:1px solid #d5e0e0;padding:12px 0}
+  #count {margin-left:auto}
+  article {background:white;border-radius:12px;padding:20px;margin-bottom:16px;border:1px solid #d5e0e0}
+  .badge {font-size:13px;font-weight:600;padding:4px 10px;border-radius:6px}
+  .level2,.done {color:#055d53;background:#ddf4ed}
+  .level1 {color:#244e91;background:#e6f0ff}
+  .level0 {color:#465563;background:#eef1f4}
+  .waiting {background:#fdf0d8;color:#7b5011}
+  blockquote {margin:12px 0;padding:10px 14px;background:#f5f8f9;border-left:3px solid #83bab7;white-space:pre-wrap}
+  details {margin:12px 0}
+  summary {width:fit-content;color:#006962;font-weight:600}
+  .source {white-space:pre-wrap;line-height:1.85}
+  mark {background:#ffedac}
+  footer {border-top:1px solid #e0eaea;padding-top:14px;margin-top:14px}
+  textarea {resize:vertical;flex:1 1 280px;min-height:42px}
+  @media(min-width:700px) {#intro {position:sticky;top:0;background:#f3f6f6}}
+  @media(max-width:550px) {article {padding:14px} h1 {font-size:19px} #question {order:-1;flex-basis:100%}}
+  .summary {border:1px solid #d5e0e0;background:#fff;padding:15px 18px;border-radius:12px;margin-bottom:18px}
+  .summary b {font-size:18px}
+  .summary details {margin-bottom:0}
+  #map {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin-top:10px}
+  #map button {text-align:left;font-size:13px}
+  #map button[aria-current=true] {background:#e1f4f1;border-color:#00847a}
+  #map span {display:block;font-size:12px;color:#526970}
+  #dist {font-size:13px;display:flex;gap:8px;flex-wrap:wrap}
+  .audit {font-size:13px;color:#5f5350}
+  summary:focus-visible,button:focus-visible,select:focus-visible {outline:3px solid #00847a}
+</style>
+<header>
+  <strong>MedLens　/　检索证据复核</strong>
+  <div class="row"><span id="progress"></span><button id="export" disabled>导出差异 JSON</button></div>
+</header>
+<main>
+  <div class="meta">AI 复核结果可能有误，请结合片段全文独立判断。页面含知识库原文，仅供本地复核，请勿未经授权转发。</div>
+  <div id="save" role="status">人工记录仅保存在当前浏览器，请及时导出。导出包含改分、备注及单独列出的同分确认。</div>
+  <div class="summary">
+    <div class="meta">PILOT V1　/　开发集　·　按问题与片段配对计数</div>
+    <div id="overview" class="row"></div>
+    <p class="meta">2 分可独立回答，1 分仅提供部分答案或必要背景，0 分无法支持。未进入候选池的片段尚未标注。分布只描述这批标注，不代表检索准确率。</p>
+    <details><summary>展开全部题目，按指标跳转</summary><div id="map"></div></details>
+  </div>
+  <section>
+    <button id="prev">上一题</button>上一题</button>
+    <select id="question" aria-label="切换题目"></select>
+    <button id="next">下一题</button>
+  </section>
+  <div id="intro"><div id="mode" class="meta"></div><h1 id="title"></h1><div id="dist"></div></div>
+  <section id="filters">
+    <label>AI 评分 <select id="score" aria-label="按 AI 评分筛选"><option value="">全部分数</option></select></label>
+    <label><input type="checkbox" id="disagree"> 只看评分分歧</label>
+    <small id="count" role="status"></small>
+  </section>
+  <div id="cards"></div>
+  <noscript>此离线复核页需要在浏览器中启用 JavaScript。</noscript>
+</main>
+<template id="card">
+  <article>
+    <div class="row"><h2></h2><span class="badge ai"></span><span class="badge status"></span></div>
+    <p class="meta provenance"></p>
+    <blockquote></blockquote>
+    <p class="reason"></p>
+    <div class="meta judge"></div><div class="audit"></div>
+    <details>
+      <summary>查看片段全文及来源</summary>
+      <p class="source"></p>
+      <div class="meta locator"></div>
+    </details>
+    <footer>
+      <label>人工评分 <select><option value="">待复核</option></select></label>
+      <textarea rows="1" aria-label="人工备注" placeholder="人工备注（可选，仅写备注不会确认评分）"></textarea>
+    </footer>
+  </article>
+</template>
+<script id="data" type="application/json">@DATA@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const {queries, labels, docs} = JSON.parse($("data").textContent);
+const batch = "@BATCH@";
+const key = "medlens-review:" + batch;
+const scores = ["0 无法支持", "1 部分支持", "2 直接支持"];
+const intents = {
+  definition:"指标定义", physiology:"生理意义", purpose:"检测用途", abnormal_meaning:"异常含义",
+  abnormal_cause:"异常原因", reference_range:"参考范围", specimen:"标本要求", preparation:"检测准备",
+  comparison:"比较", discovery:"项目查询", other:"其他"
+};
+const join = parts => parts.filter(Boolean).join(" · ");
+const records = new Map();
+function warn() {
+  $("save").textContent = "浏览器无法可靠保存记录。当前修改仍可导出，请在离开或刷新前导出差异 JSON。";
+}
+try {
+  for (const [i, entry] of JSON.parse(localStorage.getItem(key) || "[]")) {
+    if (Number.isInteger(i) && labels[i] && [null,0,1,2].includes(entry.human_score)
+        && typeof entry.note === "string") records.set(i, entry);
+  }
+} catch { warn() }
+
+function addScores(select) {
+  for (const i of [2,1,0]) select.add(new Option(scores[i], i));
+}
+
+function updateProgress() {
+  const reviewed = [...records.values()].filter(r => r.human_score !== null).length;
+  $("progress").textContent = "人工已确认 " + reviewed + " / " + labels.length + " 个片段";
+  $("export").disabled = !records.size;
+}
+
+function card(a, index) {
+  const doc = docs[a.chunk_id];
+  const node = $("card").content.firstElementChild.cloneNode(true);
+  const find = selector => node.querySelector(selector);
+  const put = (selector, text) => { find(selector).textContent = text };
+  put("h2", doc.title || doc.source_id || a.chunk_id);
+  put(".provenance", join([doc.organization, doc.locator]));
+  put(".locator", join([doc.source_id, a.chunk_id, doc.source_url]));
+  put(".ai", "AI 评分 " + scores[a.score]);
+  find(".ai").classList.add("level" + a.score);
+  put(".judge", "评审 · " + a.judge);
+  if (a.note && a.note !== "多方同分") {
+    const names = {qwen:"Qwen",review:"辅助复核",glm:"GLM"};
+    const votes = Object.entries(a.votes).map(([k,v]) => (names[k]||k)+" "+v+" 分");
+    put(".audit", join(votes) + "　｜　" + a.note);
+  }
+  put(".reason", "评分理由　" + a.reason);
+  put("blockquote", a.quote || (a.score ? "缺少可核对的引文，请查看片段全文。" : "0 分片段不要求引文"));
+  const start = a.quote ? doc.text.indexOf(a.quote) : -1;
+  if (start >= 0) {
+    const mark = document.createElement("mark");
+    mark.textContent = a.quote;
+    find(".source").append(doc.text.slice(0, start), mark, doc.text.slice(start + a.quote.length));
+  } else {
+    put(".source", doc.text);
+    if (a.quote) find("blockquote").prepend("引文与片段原文未精确匹配，请核对。\n");
+  }
+
+  const select = find("select"), note = find("textarea");
+  addScores(select);
+  select.value = records.get(index)?.human_score ?? "";
+  note.value = records.get(index)?.note ?? "";
+  function status() {
+    const pending = select.value === "";
+    put(".status", pending ? "待人工复核" : Number(select.value) === a.score ? "人工同分" : "人工改分");
+    find(".status").className = "badge status " + (pending ? "waiting" : "done");
+  }
+  function save() {
+    const human_score = select.value === "" ? null : Number(select.value);
+    if (human_score === null && !note.value.trim()) records.delete(index);
+    else records.set(index, {human_score, note:note.value});
+    try { localStorage.setItem(key, JSON.stringify([...records])) } catch { warn() }
+    status();
+    updateProgress();
+  }
+  select.onchange = note.oninput = save;
+  status();
+  return node;
+}
+
+const differs = a => new Set(Object.values(a.votes || {})).size > 1;
+function counts(rows) {
+  return [2,1,0].map(score => rows.filter(a => a.score===score).length);
+}
+const overview = counts(labels);
+$("overview").textContent = [queries.length+" 题", labels.length+" 对", "直接支持 "+overview[0], "部分支持 "+overview[1], "无法支持 "+overview[2]].join("　·　");
+queries.forEach((q,i) => {
+  const btn = document.createElement("button"), sub=document.createElement("span");
+  const n = counts(labels.filter(a => a.query_id===q.id));
+  btn.textContent = q.id+"　"+q.entity;
+  sub.textContent = n[0]+" 直接 · "+n[1]+" 部分 · "+n[2]+" 无";
+  btn.append(sub);
+  btn.onclick=()=>{ $("question").selectedIndex=i; $("map").parentElement.open=false; show(); };
+  $("map").append(btn);
+});
+function show() {
+  const i = $("question").selectedIndex, q = queries[i];
+  $("prev").disabled = !i;
+  $("next").disabled = i === queries.length - 1;
+  $("title").textContent = q.question;
+  Array.from($("map").children).forEach((b,j)=>b.setAttribute("aria-current",i===j));
+  const group = labels.filter(a => a.query_id===q.id);
+  $("dist").replaceChildren();
+  counts(group).forEach((n,j)=>{
+    const tag = document.createElement("span");
+    tag.className = "badge level"+(2-j);
+    tag.textContent = scores[2-j]+"　"+n;
+    $("dist").append(tag);
+  });
+  $("dist").append("评分分歧 "+group.filter(differs).length+" 对");
+  $("mode").textContent = join([q.id, q.entity, intents[q.intent] || q.intent, q.style,
+    q.mode === "context" ? "依据片段" : "独立场景"]);
+  const list = $("cards"), filter = $("score").value;
+  list.replaceChildren();
+  let count = 0;
+  labels.forEach((a, index) => {
+    if (a.query_id !== q.id) return;
+    count++;
+    if ((!filter || a.score === Number(filter)) && (!$("disagree").checked || differs(a))) list.append(card(a, index));
+  });
+  $("count").textContent = "本题显示 " + list.childElementCount + " / " + count + " 个片段";
+  if (!list.childElementCount) list.textContent = count ? "没有符合条件的片段，请切换筛选条件。" : "本题暂无初标。";
+}
+
+$("export").onclick = () => {
+  const changes = [], agreements = [];
+  for (const [i, {human_score, note}] of records) {
+    const {query_id, chunk_id, score} = labels[i];
+    const group = human_score === score && !note.trim() ? agreements : changes;
+    group.push({query_id, chunk_id, ai_score:score, human_score, note});
+  }
+  const json = JSON.stringify({batch, changes, agreements}, null, 2);
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([json], {type:"application/json"}));
+  link.download = "medlens-review-" + batch.slice(0, 10) + ".json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+
+queries.forEach((q, i) => $("question").add(new Option((i + 1) + " / " + queries.length + "　" + q.question, i)));
+addScores($("score"));
+$("question").onchange = $("score").onchange = $("disagree").onchange = show;
+$("prev").onclick = () => { $("question").selectedIndex--; show() };
+$("next").onclick = () => { $("question").selectedIndex++; show() };
+updateProgress();
+show();
+</script>
+</html>

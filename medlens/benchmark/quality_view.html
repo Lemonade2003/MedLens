@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MedLens · 18 份实答的生成质量评测</title>
+<style>
+:root{--ink:#133238;--dark:#112f36;--line:#d4e0de;--soft:#f3f6f5;--teal:#006c59;--mint:#e2f5ee;--muted:#50696e;--sand:#fff1dd;--amber:#92420c;--red:#9d332b;--blue:#275687}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;background:var(--soft);color:var(--ink)}
+.wrap{width:min(1450px,100%);padding:22px clamp(14px,3.3vw,46px);margin:auto}
+h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(27px,3vw,36px);line-height:1.4;margin:17px 0 6px}h2{font-size:21px;line-height:1.5}h3{font-size:17px}h4{font-size:15px}
+a{color:var(--teal);text-underline-offset:4px}
+header{background:var(--dark);color:#fff}header .wrap{padding-bottom:27px}header p{color:#cce1dc}
+nav{font-size:13px;letter-spacing:.02em;color:#b7d5d3}nav a{color:#cef6e8;text-decoration:none}nav b{font-size:16px;color:#80e1c6;letter-spacing:.13em}nav a:hover{text-decoration:underline}
+.row,.flex{display:flex;align-items:center;flex-wrap:wrap;gap:9px}.row{justify-content:space-between}
+button,select{font:inherit;font-size:14px;line-height:1.6;background:#fff;color:var(--ink);border:1px solid #bcd0cd;border-radius:7px;max-width:100%;padding:7px 12px}button,select,summary{cursor:pointer}
+button:hover,select:hover{background:#edf9f4;border-color:var(--teal)}
+button[aria-pressed=true]{color:#fff;background:var(--teal);border-color:var(--teal)}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #e5a732;outline-offset:2px}
+button:disabled{cursor:default;opacity:.5}
+small,.sub,summary,footer{color:var(--muted);font-size:13px}
+summary{font-weight:600}details[open]>summary{margin-bottom:10px}
+section,article,aside,details{scroll-margin-top:16px;min-width:0}
+section{margin-bottom:23px}
+.panel{padding:17px 19px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere;min-width:0}
+details.panel{padding:12px 17px;margin-top:11px}
+.pill{display:inline-block;padding:2px 7px;border-radius:5px;font-size:12px;line-height:1.65;font-weight:600;background:#eaf0f0;color:#465f65;white-space:nowrap}
+.ok{background:var(--mint);color:var(--teal)}.bad{color:var(--red);background:#ffebe7}.warn{background:var(--sand);color:var(--amber)}.info{color:var(--blue);background:#eaf2fc}
+.note{font-size:14px;line-height:1.7;padding:10px 13px;border-radius:8px;margin-top:11px;overflow-wrap:anywhere}
+.kicker{font-size:12px;font-weight:650;color:var(--teal);letter-spacing:.06em}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:12px}
+.mark{background:var(--dark);color:#fff;font-weight:700;display:inline-grid;place-items:center;width:25px;height:25px;border-radius:6px;font-size:14px}.mB{background:var(--teal)}.mC{background:var(--blue)}
+.mainval{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-weight:700;line-height:1.35;font-size:31px;letter-spacing:-.02em;margin:9px 0 0}.mainval small{font-weight:400}
+.track{height:6px;border-radius:8px;overflow:hidden;background:#e6edec;margin:10px 0 11px}.track i{display:block;height:100%;background:var(--dark)}.track i.mB{background:var(--teal)}.track i.mC{background:var(--blue)}
+.kv{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-variant-numeric:tabular-nums;margin:3px 0}.kv span{color:var(--muted)}
+#mainMetric{font-size:13px;padding:5px 9px}
+.table{overflow:auto}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:14px;line-height:1.5}
+td,th{border-bottom:1px solid var(--line);padding:8px 10px;text-align:right;white-space:nowrap}th{background:var(--soft)}td:first-child,th:first-child{text-align:left}td:nth-child(2),th:nth-child(2){text-align:left;white-space:normal;min-width:210px}td small{display:block}
+#topics{gap:7px}#topics button{padding:6px 11px}.topicBar{margin:12px 0 15px}
+#question{font-size:19px}#qHead{margin-top:12px}.qpanel{margin-bottom:12px}
+#arms button{width:100%;text-align:left;padding:11px 13px;display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}#arms small{display:block}
+#arms button[aria-pressed=true] small{color:#d6eee9}
+.review{border-left:3px solid var(--blue)}
+#pair{font-size:14px}#pair article{background:#f5f8f8;border-radius:9px;padding:12px;overflow-wrap:anywhere}#pair p{margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.stack{display:grid;min-width:0;gap:13px}
+.claim{border-top:1px solid var(--line);padding:11px 0 10px;margin-top:8px;overflow-wrap:anywhere}
+.claim p{margin:5px 0 6px;white-space:pre-wrap}
+.refs{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ref,.atomLink{display:inline-block;font:600 13px/1.55 Consolas,monospace;padding:3px 7px;border-radius:6px;background:#f1f9f6;color:var(--teal);border:1px solid #bad7d0;text-decoration:none}
+a.ref:hover{text-decoration:underline}
+.ref.no{color:var(--amber);border-color:#ebc18e;background:#fff8ea}.ref.no[aria-pressed=true]{color:white;background:var(--amber)}
+.smallbtn{padding:4px 8px;font-size:13px}.atoms{display:grid;gap:7px;margin-top:11px}
+.atom{width:100%;text-align:left;padding:10px 12px;display:grid;gap:5px;overflow-wrap:anywhere;min-width:0;border-color:var(--line)}
+.atom[aria-pressed=true]{box-shadow:inset 3px 0 var(--teal);background:#edfaf5;color:var(--ink)}
+.atom b{font-size:13px;color:var(--teal);margin-right:6px}.atom .flex{gap:5px}.atom .pill{font-size:12px}
+.verdict{border-top:1px solid var(--line);margin-top:11px;padding-top:10px}.verdict p{font-size:14px;margin-top:5px}.verdict .refs{margin-top:5px}
+#focusText{font-size:17px;margin:8px 0;font-weight:600;line-height:1.55}
+#quotebox{border:1px solid #e2e9e7;background:#fafcfb;border-radius:9px;margin-top:12px;padding:12px}
+blockquote{font-size:15px;line-height:1.75;background:#edf7f3;border-left:3px solid var(--teal);margin:9px 0;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mono{font:12px/1.6 Consolas,"Microsoft YaHei",monospace;overflow-wrap:anywhere}
+.fact{padding:12px 0 2px;margin-top:8px;border-top:1px solid var(--line)}.fact p{margin:5px 0}
+#flags ul{margin:4px 0;padding-left:1.4em}
+footer{border-top:1px solid var(--line);padding:16px 0}
+:target{scroll-margin-top:16px}
+@media(max-width:1100px){.wrap{padding-inline:20px}.trio,.cols,.stack{gap:10px}.panel{padding:14px}.mainval{font-size:27px}.kv{font-size:13px}}
+@media(max-width:850px){.cols{grid-template-columns:minmax(0,1fr)}.trio{grid-template-columns:1fr}.wrap{padding:15px}.mainval{font-size:25px}h2{font-size:19px}#cards .kv{font-size:14px}.qpanel{padding:13px}#topics button{font-size:13px;padding:6px 9px}#topics{gap:6px}#question{font-size:17px}.ref,.atomLink{padding:5px 8px}.panel{padding:13px}#mainMetric{flex-grow:1}details.panel{padding:11px 13px}#arms button{padding:9px 10px}#arms .flex{gap:5px}.table td,.table th{padding:6px;font-size:13px}}
+@media(max-width:460px){#topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#topics button{padding:7px 5px}.wrap{padding-inline:12px}.row{gap:7px}.note{padding:9px 11px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap"><nav class="row"><div><b>MEDLENS</b>　/　18　生成质量评测</div><div class="flex"><a href="../generation50/index.html">参考题库</a>　<a href="../extract50/index.html">原文抽取</a>　<a href="metrics.csv" download>下载指标 ↓</a></div></nav>
+<h1>引用能找到，结论有依据吗？</h1>
+<p id="intro"></p></div></header>
+<main class="wrap">
+<section id="overview">
+ <div class="row"><h2>01　比较三组实际回答</h2><div class="flex"><label for="mainMetric" class="sub">主指标</label><select id="mainMetric"></select></div></div>
+ <div class="trio" id="cards"></div>
+ <div id="readout" class="note info"></div>
+ <div class="note warn"><strong>先看裁判分歧。</strong> P06 三组都回答了定位问题，自动原判都给了分，所引原文却只有背景信息。<button id="dispute" class="smallbtn">对照 B 组 U1 和 U6</button>　<small>题库允许等价证据，未匹配时需复核。</small></div>
+ <details class="panel" id="metricDetails"><summary>展开全部指标　·　原判、证据核对和分母</summary>
+  <p class="sub">每组按所有题目的计数相加再求比例。不同分母各有含义，不能直接相加。无适用样本时显示“—”。</p>
+  <div class="table"><table><thead><tr><th>指标</th><th>计算口径</th><th>A　全文</th><th>B　抽取</th><th>C　MMR + 抽取</th></tr></thead><tbody id="matrix"></tbody></table></div>
+ </details>
+ <details class="panel"><summary>如何阅读分数　·　自动裁判的边界</summary>
+  <p>一条回答可能包含多个可核验的断言。逐个判断其与参考材料是否一致、输入上下文是否充分，以及回答标出的那几条引用能否合起来支撑它。部分支持不计为完整支持。裁判找不到足够依据时，也不能据此推定断言在医学上错误。</p>
+  <p class="note warn">此处保留独立 Qwen 裁判的原始结论。裁判尚未经过专门校准，复核笔记另列。每组只有六题，部分输入完全相同。请结合逐条理由和原文核对，避免将采样波动或裁判偏差当作方案收益。</p>
+ </details>
+</section>
+<section id="case">
+ <div class="row"><h2>02　逐题核对</h2><a id="questionLink" href="../generation50/index.html" class="sub" target="_blank" rel="noopener noreferrer">查看参考事实与证据组合 ↗</a></div>
+ <div id="topics" class="flex topicBar" role="group" aria-label="六个样例"></div>
+ <div class="panel qpanel">
+  <h3 id="question"></h3>
+  <div id="arms" class="trio" role="group" aria-label="选择输入方案"></div>
+  <div id="qHead" class="row"></div>
+  <div id="review" class="note info review"></div>
+  <div id="flags" class="note warn"></div>
+  <details style="margin-top:13px"><summary>对照两轮拆解和最终计分单元</summary><div id="splits" class="trio"></div><p id="range" class="sub"></p></details><details id="allAnswers" style="margin-top:13px"><summary>并排阅读本题三份回答与指标</summary><div id="pair" class="trio"></div></details>
+ </div>
+ <div class="cols">
+  <div class="stack">
+   <section class="panel" style="margin:0"><div class="row"><h3>模型原答</h3><span class="sub" id="answerCount"></span></div>
+    <p class="sub">点击编号核对引文与用途。编号仅在本次输入内有效。</p><div id="answer"></div>
+   </section>
+   <article class="panel" id="unitBox"><div class="row"><h3>原子事实</h3><small id="unitCount"></small></div>
+    <p class="sub">选择一个断言查看三项独立判定。</p><div class="atoms" id="atoms"></div>
+   </article>
+  </div>
+  <div class="stack">
+   <article class="panel" id="inspector">
+    <div class="row"><h3>裁判原判</h3><div class="flex" id="pager"></div></div>
+    <div id="verdicts"></div>
+   </article>
+   <article class="panel" id="evidence">
+    <div class="row"><h3>逐条核对引用</h3><small id="linkSummary"></small></div>
+    <p class="sub">引用只要能独立支持某个断言，或为联合支持所必需，就计为有用。它可能只支撑原结论的一部分。</p>
+    <div id="refs" class="refs" style="margin-top:10px"></div><div id="quotebox"></div><details id="subsetPanel" style="margin-top:1em"><summary>展开本句的全部引用组合</summary><div id="subsetData"></div></details>
+   </article>
+  </div>
+ </div>
+</section>
+<section class="panel" id="coverage"><div class="row"><h2>03　必答问点有没有答全？</h2><small id="coverageCount"></small></div>
+ <p class="sub">先看该问点是否被正确回答，再检查对应引用能否提供充分依据。点击原子事实编号可回到裁判意见。</p><div id="facts"></div>
+</section>
+<footer><div class="row"><strong>MedLens · 18 份公开样例</strong><div class="flex"><a href="review_queue.csv" download>复核清单</a><a href="per_answer.csv" download>逐答指标</a><a href="atoms.csv" download>原子事实</a><a href="results.json">完整记录</a><a href="manifest.json">校验清单</a></div></div><p>离线学习页，操作不会上传数据。样例与评分未经临床专家审核，不用于诊断或治疗。</p></footer>
+</main>
+<script id="dataset" type="application/json">__QUALITY_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const D=JSON.parse($('dataset').textContent);
+const ARMS=['A','B','C'];
+const NAMES={A:'重排全文',B:'重排 + 抽取',C:'MMR + 抽取'};
+const SHORT={P02:'运动与 CK',P06:'定位依据',P16:'样本与指代',T13:'年龄与区间',T21:'运算方向',T26:'来源与作用'};
+const LABELS={correct:'正确',incorrect:'错误',unknown:'未确定',supported:'完整支持',partial:'部分支持',unsupported:'依据不足',contradicted:'矛盾'};
+const TYPES={correct:'ok',incorrect:'bad',unknown:'',supported:'ok',partial:'warn',unsupported:'warn',contradicted:'bad'};
+const STATUS={answered:'完整作答',partial:'部分作答',insufficient:'证据不足'};
+const ARM=a=>'<span class="mark m'+a+'">'+a+'</span>';
+const ESC=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const badge=(txt,cls='')=>'<span class="pill '+cls+'">'+ESC(txt)+'</span>';
+const rate=n=>Number.isFinite(n)?(n*100).toFixed(1)+'%':'—';
+const verdict=(label,prefix='')=>badge(prefix+(LABELS[label]||label),TYPES[label]||'');
+const guide={
+ corroborated_coverage:['有据且命中已标组合','裁判判有据且所引原句覆盖至少一组题库充分证据的问点 / 全部必答事实',c=>[c.corroborated,c.facts]],
+ grounded_coverage:['自动判有据的问点比例','已覆盖、所依赖断言正确且引用充分、上下文无明确矛盾的问点 / 全部必答事实',c=>[c.grounded,c.facts]],
+ completeness:['回答完整性','正确回答的必答事实 / 全部必答事实',c=>[c.covered,c.facts]],
+ faithfulness:['上下文忠实性','全部输入材料可支持的断言 / 全部断言',c=>[c.faithful,c.atoms]],
+ citation_recall:['引用覆盖率','自身引用可支持的断言 / 全部断言',c=>[c.cited,c.atoms]],
+ citation_precision:['引用准确率','对原结论有用的引用次数 / 全部引用次数',c=>[c.useful,c.cites]],
+ correctness:['事实正确率','正确断言 / 已判对错的断言',c=>[c.correct,c.correct+c.incorrect]],
+ verification:['核验覆盖率','已判对错的断言 / 全部断言',c=>[c.correct+c.incorrect,c.atoms]],
+ behavior:['回答行为符合率','回答状态符合预期的题数 / 全部题数',(c,n)=>[c.behavior_ok,n]],
+ abstention:['正确拒答率','证据不足且正确拒答的题数 / 证据不足的题数',c=>[c.refused_correct,c.expected_insufficient]],
+ over_refusal:['过度拒答率','应完整作答却拒答的题数 / 应完整作答的题数',c=>[c.over_refused,c.expected_answered]],
+ contradiction:['矛盾率','与输入上下文明显矛盾的断言 / 全部断言',c=>[c.conflicts,c.atoms]]
+};
+const FIELDS=Object.keys(guide);
+const countText=(row,k)=>guide[k][2](row.counts,row.n??1).join(' / ');
+const kv=(k,v)=>'<div class="kv"><span>'+ESC(k)+'</span><b>'+ESC(v)+'</b></div>';
+function buttons(id,items,value,fn){
+ const el=$(id);el.replaceChildren();
+ for(const [key,txt] of items){
+  const b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-pressed',String(value===key));
+  b.onclick=()=>fn(key);el.appendChild(b)
+ }
+}
+$('intro').textContent=D.topics.length+' 道公开题 · '+D.summary.reduce((n,s)=>n+s.n,0)+' 份 '+D.generator+' 实答 · '+D.judge+' 独立自动评测。点击引用可回到原文。';
+$('mainMetric').innerHTML=FIELDS.map(k=>'<option value="'+k+'">'+guide[k][0]+'</option>').join('');
+function summary(){
+ const k=$('mainMetric').value;
+ $('cards').innerHTML=ARMS.map(a=>{
+  const r=D.summary.find(t=>t.arm===a),n=r.metrics[k];
+  const lines=FIELDS.slice(0,6).filter(t=>t!==k).slice(0,4);
+  return '<article class="panel"><div class="row"><div class="flex">'+ARM(a)+'<strong>'+NAMES[a]+'</strong></div><small>'+r.counts.atoms+' 个断言</small></div>'+
+   '<div class="mainval">'+rate(n)+'<small>'+countText(r,k)+'</small></div><div class="track"><i class="m'+a+'" style="width:'+(Number.isFinite(n)?Math.max(0,Math.min(100,n*100)):0)+'%"></i></div>'+
+   lines.map(t=>kv(guide[t][0],rate(r.metrics[t]))).join('')+'</article>'
+ }).join('');
+ $('readout').textContent=guide[k][0]+'　'+guide[k][1]+'。'+(['contradiction','over_refusal'].includes(k)?'该项越低越好。':'')+'分数来自自动裁判，未经独立校准。';
+ $('matrix').innerHTML=FIELDS.map(key=>'<tr><td>'+guide[key][0]+'</td><td>'+guide[key][1]+'</td>'+ARMS.map(a=>{let r=D.summary.find(t=>t.arm===a);return '<td><b>'+rate(r.metrics[key])+'</b><small>'+countText(r,key)+'</small></td>'}).join('')+'</tr>').join('')
+}
+$('mainMetric').onchange=summary;summary();
+$('dispute').onclick=()=>{change('P06','B','U1');$('atoms').scrollIntoView({block:'start'})};
+
+
+let q,a,row,u,selectedRef;
+const path=ref=>'../extract50/index.html#'+encodeURIComponent(q.id)+'/'+a+'/'+encodeURIComponent(ref);
+const origin=ref=>'<a class="ref" target="_blank" rel="noopener noreferrer" href="'+ESC(path(ref))+'">'+ESC(ref)+' ↗</a>';
+const refList=refs=>'<div class="refs">'+(refs||[]).map(origin).join('')+'</div>';
+const activeAtom=()=>row.atoms[u];
+const pickIndex=id=>row.atoms.findIndex(t=>t.id===id);
+const claimLinks=n=>row.links.filter(t=>t.claim===n);
+const citation=(n,ref)=>row.answer.claims[n-1]?.citations.find(c=>c.ref===ref);
+const status=(v)=>STATUS[v]||v;
+const atomStatus=t=>t.citation.label!=='supported'||t.context.label!=='supported'||t.correctness.label!=='correct';
+function highlightRef(ref,n){
+ const link=claimLinks(n).find(l=>l.ref===ref);
+ return '<button class="ref'+(link&&!link.useful?' no':'')+'" data-ref="'+ESC(ref)+'" data-claim="'+Number(n)+'" aria-pressed="'+(n===activeAtom()?.claim&&selectedRef===ref)+'">'+ESC(ref)+'</button>'
+}
+function jumpUnit(i,ref,where){
+ if(i<0||i>=row.atoms.length)return;
+ u=i;selectedRef=ref||null;renderUnit();
+ if(where)$(where).scrollIntoView({block:'start'})
+}
+function change(id,arm='B',atom){
+ q=D.topics.find(t=>t.id===id)||D.topics.find(t=>t.id==='P06')||D.topics[0];a=ARMS.includes(arm)?arm:'B';row=q.arms[a];
+ u=pickIndex(atom);if(u<0)u=Math.max(0,row.atoms.findIndex(atomStatus));selectedRef=null;
+ buttons('topics',D.topics.map(t=>[t.id,t.id+' · '+(SHORT[t.id]||t.id)]),q.id,k=>change(k,a));
+ $('question').textContent=q.id+'　'+q.question;
+ $('questionLink').href='../generation50/index.html#'+encodeURIComponent(q.id)+'/'+a;
+ $('arms').innerHTML=ARMS.map(k=>{
+  const x=q.arms[k],c=x.counts;
+  return '<button aria-pressed="'+(a===k)+'"><strong>'+k+'　'+NAMES[k]+'</strong><span>自动有据 '+c.grounded+' / '+c.facts+'　组合核对 '+c.corroborated+' / '+c.facts+'</span><small>引用支持 '+c.cited+' / '+c.atoms+' 个断言　·　有效引用 '+c.useful+' / '+c.cites+'</small></button>'
+ }).join('');
+ Array.from($('arms').children).forEach((b,i)=>b.onclick=()=>change(q.id,ARMS[i]));
+ const good=row.expected===row.answer.status;
+ $('qHead').innerHTML='<div class="flex">'+badge('预期 · '+status(row.expected),'info')+badge('实际 · '+status(row.answer.status),good?'ok':'warn')+badge(good?'行为符合预期':'回答状态不符',good?'ok':'bad')+'</div><small>行为一致仅比较响应状态，内容质量需另查。</small>';
+ $('splits').innerHTML=[['初次拆解',row.draft],['独立重读',row.revision],['最终计分',row.atoms]].map(([title,items])=>'<article><b>'+title+' · '+items.length+'</b>'+items.map(x=>'<p class="sub">第 '+x.claim+' 句　'+ESC(x.text)+'</p>').join('')+'</article>').join('');
+ $('range').textContent=row.interval?.note||'';
+ $('review').hidden=!q.review;$('review').innerHTML='<strong>独立 AI 复核笔记　</strong>'+ESC(q.review);
+ $('flags').hidden=!row.flags?.length;$('flags').innerHTML='<b>本组复查提示</b><ul>'+(row.flags||[]).map(f=>'<li>'+ESC(f)+'</li>').join('')+'</ul>';
+ $('pair').innerHTML=ARMS.map(k=>{
+  const r=q.arms[k],c=r.counts;
+  const opening='<article><div class="flex">'+ARM(k)+'<strong>'+NAMES[k]+'</strong></div><div class="sub">'+c.atoms+' 个断言 · '+c.cites+' 次引用</div>';
+  const claims=r.answer.claims.map(item=>'<p>'+ESC(item.text)+'<br><small>'+ESC(item.citations.map(t=>t.ref).join('　'))+'</small></p>').join('');
+  return opening+claims+(r.answer.gap?'<p>'+ESC(r.answer.gap)+'</p>':'')+'<hr style="border:0;border-top:1px solid var(--line)">'+FIELDS.map(t=>kv(guide[t][0],rate(r.metrics[t]))).join('')+'</article>'
+ }).join('');
+ $('answerCount').textContent=row.answer.claims.length+' 条原结论 · '+row.counts.cites+' 次引用';
+ $('unitCount').textContent=row.atoms.length+' 个断言';
+ $('coverageCount').textContent='已答对 '+row.counts.covered+' / '+row.counts.facts+'　·　自动有据 '+row.counts.grounded+' / '+row.counts.facts+'　·　组合核对 '+row.counts.corroborated+' / '+row.counts.facts;
+ $('facts').innerHTML=row.facts.map(f=>'<article class="fact"><div class="row"><h4>'+ESC(f.id)+'　'+ESC(f.text)+'</h4><div class="flex">'+badge(f.covered?'正确覆盖':'未正确覆盖',f.covered?'ok':'warn')+badge(f.grounded?'自动判有据':'未通过有据回答检查',f.grounded?'ok':'warn')+(typeof f.available==='boolean'?badge(f.available?'题卡有据':'题卡缺据',f.available?'info':'warn'):'')+'</div></div><p>'+ESC(f.reason)+'</p><p class="sub">所引原句能配齐的已标组合　'+(f.matched_groups.length?ESC(f.matched_groups.join(' / ')):'无，需检查等价证据')+'</p><div class="refs">'+(f.atoms.length?'<small>关联断言</small>'+f.atoms.map(id=>'<button class="atomLink" data-unit="'+ESC(id)+'">'+ESC(id)+' ↑</button>').join(''):'<small>无关联断言</small>')+'</div></article>').join('');
+ $('facts').querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>jumpUnit(pickIndex(b.dataset.unit),null,'inspector'));
+ renderUnit()
+}
+function renderUnit(){
+ const t=activeAtom();
+ const n=t?.claim;
+ const refs=n?row.answer.claims[n-1].citations:[];
+ if(!selectedRef||!refs.some(r=>r.ref===selectedRef))selectedRef=refs[0]?.ref;
+ history.replaceState(null,'','#'+encodeURIComponent(q.id)+'/'+a+(t?'/'+encodeURIComponent(t.id):''));
+ $('answer').innerHTML=row.answer.claims.map((claim,i)=>{
+  const seq=i+1,units=row.atoms.filter(z=>z.claim===seq);
+  return '<div class="claim"><div class="row">'+badge('原结论 '+seq,seq===n?'info':'')+'<small>'+units.length+' 个断言</small></div><p>'+ESC(claim.text)+'</p><div class="refs">'+claim.citations.map(c=>highlightRef(c.ref,seq)).join('')+'</div></div>'
+ }).join('')+(row.answer.gap?'<div class="note warn">'+ESC(row.answer.gap)+'</div>':'');
+ $('answer').querySelectorAll('[data-ref]').forEach(b=>b.onclick=()=>{
+  const ref=b.dataset.ref,idx=Number(b.dataset.claim);
+  let pick=row.atoms.findIndex(z=>z.claim===idx&&z.citation.refs?.includes(ref));
+  if(pick<0)pick=row.atoms.findIndex(z=>z.claim===idx);
+  jumpUnit(pick,ref,'evidence')
+ });
+ $('atoms').innerHTML=row.atoms.map((v,i)=>'<button class="atom" aria-pressed="'+(i===u)+'"><div><b>'+ESC(v.id)+'</b>'+ESC(v.text)+'</div><div class="flex">'+verdict(v.correctness.label,'事实 · ')+verdict(v.context.label,'上下文 · ')+verdict(v.citation.label,'引用 · ')+'</div><small>来自原结论 '+Number(v.claim)+'</small></button>').join('')||'<p class="sub">本组未输出可核验的断言。</p>';
+ Array.from($('atoms').querySelectorAll('button')).forEach((b,i)=>b.onclick=()=>jumpUnit(i,null,'inspector'));
+ $('inspector').hidden=!t;$('evidence').hidden=!t;
+ if(!t)return;
+ $('pager').innerHTML='<button id="back" class="smallbtn" '+(u===0?'disabled':'')+' aria-label="上一条断言">←</button><small>'+(u+1)+' / '+row.atoms.length+'</small><button id="forward" class="smallbtn" '+(u===row.atoms.length-1?'disabled':'')+' aria-label="下一条断言">→</button>';
+ $('back').onclick=()=>jumpUnit(u-1);$('forward').onclick=()=>jumpUnit(u+1);
+ $('verdicts').innerHTML='<div class="sub">原结论 '+n+'　·　'+ESC(t.id)+'</div><p id="focusText">'+ESC(t.text)+'</p>'+
+ [['correctness','与参考事实是否一致'],['context','全部上下文能否支持'],['citation','该结论所引原句能否支持']].map(([key,title])=>{
+  const item=t[key];
+  return '<div class="verdict"><div class="row"><b>'+title+'</b>'+verdict(item.label)+'</div><p>'+ESC(item.reason)+'</p>'+(item.refs?.length?refList(item.refs):'')+'</div>'
+ }).join('')+'<p class="sub" style="margin-top:8px">带箭头的编号跳转到裁判标出的原文，核验时可检查语境与适用条件。</p>';
+ $('linkSummary').textContent='原结论 '+n+'　·　'+refs.length+' 次引用';
+ $('refs').innerHTML=refs.map(r=>highlightRef(r.ref,n)).join('');
+ $('refs').querySelectorAll('button').forEach(b=>b.onclick=()=>jumpUnit(u,b.dataset.ref));
+ $('subsetData').innerHTML=row.subsets.filter(z=>z.claim===n).map(z=>{let vote=z.checks[t.id];return '<div class="note"><b>'+z.refs.map(ESC).join(' + ')+'</b>　'+verdict(vote.label)+'<p>'+ESC(vote.reason)+'</p></div>'}).join('')+'<p class="sub">理由中的证据序号从 1 开始，按该次请求的引文顺序排列。各组合独立判定，可能互相矛盾。</p>';
+ const source=selectedRef?citation(n,selectedRef):null;
+ const link=claimLinks(n).find(item=>item.ref===selectedRef);
+ $('quotebox').innerHTML=source?'<div class="row"><b>'+ESC(selectedRef)+'</b><a href="'+ESC(path(selectedRef))+'" target="_blank" rel="noopener noreferrer" class="sub">查看来源与上下文 ↗</a></div><blockquote>'+ESC(source.quote)+'</blockquote><div class="mono">'+ESC(source.chunk)+'　['+Number(source.start)+', '+Number(source.end)+')</div>'+
+  (link?'<div class="note '+(link.useful?'ok':'warn')+'"><b>'+(link.useful?'有用':'未计为有用')+'　</b>'+ESC(link.reason)+'</div>':''):'<p class="sub">原结论没有可回查的引用。</p>';
+}
+function init(){let [id,arm,atom]=location.hash.slice(1).split('/');change(id||'P06',arm,atom||'U1')}
+init();window.addEventListener('hashchange',init);
+</script>
+</body></html>

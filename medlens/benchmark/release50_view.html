@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MedLens · 检索评测与证据练习</title>
+<style>
+*{box-sizing:border-box}
+:root{--line:#d3e2de;--ink:#163435;--accent:#006555;--dim:#49666a;--shade:#f1f6f4;--warm:#994815}
+body{margin:0;background:var(--shade);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header,main,footer{width:min(1080px,96%);margin:auto}
+header,nav,.row,.bar,.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+header,.bar{justify-content:space-between}
+header,footer{padding:17px 6px}header b{font-size:19px}
+a,summary{color:var(--accent);text-underline-offset:4px}nav a{white-space:nowrap}
+section{background:white;border:1px solid var(--line);border-radius:15px;padding:23px;margin-bottom:16px;scroll-margin-top:8px}
+h1,h2,h3,p{margin:0}h1{font-size:25px}h2{font-size:20px}h3{font-size:16px}
+small,.note,footer,nav,.eyebrow{font-size:13px;color:var(--dim)}
+.eyebrow{font-weight:bold;color:var(--accent);letter-spacing:1px}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #a4bfb8;background:white;border-radius:8px;padding:6px 10px;min-width:0;max-width:100%}
+button,select,summary,label{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+button[aria-pressed=true],#copy{background:var(--accent);border-color:var(--accent);color:white}
+:focus-visible{outline:3px solid #189783;outline-offset:2px}
+.tabs{gap:4px;background:var(--shade);border-radius:11px;padding:4px}
+.tabs button{border:0;background:transparent;font-weight:600;font-size:14px;flex:1 0 auto;white-space:nowrap}
+.tabs button[aria-pressed=true]{background:var(--accent);color:white}
+table{width:100%;border-collapse:collapse;margin:12px 0}
+td,th{border-bottom:1px solid var(--line);padding:10px;text-align:right}
+th{color:var(--dim);font-size:13px}th:first-child{text-align:left}
+td.win{background:#e5f7ee;color:var(--accent);font-weight:700}
+.track{display:block;height:5px;margin-top:5px;background:#edf2f0;border-radius:4px;overflow:hidden}
+.track i{display:block;height:100%;background:#9bb6bb}.win i{background:#289a7f}
+.hint{margin:12px 0;padding:11px 14px;background:var(--shade);border-left:3px solid #5baf9d;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin:10px 0}
+#grid button{padding:7px 1px;background:#e6f4ee;border:1px solid transparent;border-radius:6px;color:var(--accent)}
+#grid .miss{background:#ffebdc;color:var(--warm)}
+#grid .drop{border-color:#bf6d33;background:#fffbf5;color:var(--warm)}
+#grid [aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+#grid button span{display:block;font-size:12px}
+#question{flex:1}#topic{padding-top:12px}
+#methods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
+#methods button{padding:8px 3px;font-size:14px}
+#methods span{display:block;font-size:13px}
+article{border-top:1px solid var(--line);margin-top:12px;padding:13px 0 0}
+article label{font-size:14px;color:var(--accent)}
+input{accent-color:var(--accent);vertical-align:middle}
+#budget{width:88px}
+.pill{background:var(--shade);font-size:13px;border-radius:8px;padding:2px 6px}
+.g1{background:#fff1d7;color:#875014}.g2{background:#def4e9;color:var(--accent)}
+blockquote{margin:6px 0;font-size:14px;background:#f5f8fa;padding:7px 12px;border-left:3px solid #8eabb2;white-space:pre-wrap}
+pre,textarea{white-space:pre-wrap;font:inherit;background:var(--shade);padding:12px;border-radius:8px}
+textarea{display:block;width:100%;resize:vertical;font-size:14px;margin:9px 0}
+#usage.warn{color:var(--warm)}
+#tools{margin-top:8px}
+select{font-size:14px}
+@media(max-width:760px){
+section{padding:15px 12px}h1{font-size:21px}h2{font-size:18px}
+#grid{grid-template-columns:repeat(5,1fr)}td,th{font-size:13px;padding:8px 4px}
+#methods{grid-template-columns:repeat(3,1fr)}
+#question{flex-basis:100%;order:-1}.tabs{width:100%}.tabs button{padding:6px 2px}
+.row,.bar{gap:6px}
+}
+@media(max-width:490px){
+table{table-layout:fixed}td,th{font-size:11px;letter-spacing:-.15px;padding:7px 1px;text-align:center}
+th:first-child{width:19%}th:last-child{width:13%}
+#methods button,#methods span{font-size:12px}
+}
+</style></head>
+<body>
+<header><b>MedLens　/　检索评测</b><nav><a href="../../../docs/12-retrieval-benchmark.md">评测笔记</a><a href="../../../docs/13-context-building.md">上下文笔记</a><a href="#practice">证据练习 ↓</a></nav></header>
+<main>
+<section id="overview">
+<div class="bar"><div><div class="eyebrow">01　/　两套题分开计分</div><h1>第一条能回答问题的证据排在哪？</h1></div><div class="tabs" id="splits"></div></div>
+<div class="bar" style="margin-top:12px"><p class="note" id="scope"></p><div class="tabs" id="cutoffs"></div></div>
+<table id="totals"><thead><tr><th>方法</th><th>Hit</th><th>Recall</th><th>MRR</th><th>nDCG</th><th>2 分条数</th></tr></thead><tbody></tbody></table>
+<p class="note">浅绿色标出每列最高值。BM25、Dense 分别使用中文查询计划。四路 RRF 再引入英文两路，中文和英文重排共用其前十候选。最后一列是前 K 中的直接证据总条数。</p>
+<div id="summary" class="hint"></div>
+<details style="margin-top:10px"><summary>评分口径与使用限制</summary>
+<p class="note">原有 20 题反复用于开发。另 30 题按既有知识资料设计，评测前冻结。两组独立统计，均为 AI 辅助标注。0 分无支持，1 分部分支持，2 分可独立回答。Hit 看是否至少有一条 2 分，Recall 的分母是该题标注池内全部 2 分，MRR 取首条 2 分的名次倒数，nDCG 还会计入 1 分。四项逐题等权平均，池外可能仍有相关资料，不能据此推断临床正确率。</p>
+</details>
+<nav style="margin-top:12px"><a href="#P02">P02 · 重复片段</a><a href="#P06">P06 · 候选深度</a><a href="#P16">P16 · 部分答案</a><a href="metrics.csv">汇总表</a><a href="paired_at_5.csv">配对变化</a></nav>
+
+</section>
+<section id="cases">
+<div class="bar"><div><div class="eyebrow">02　/　逐题查看</div><h2>哪些题丢了证据？</h2></div><div class="row"><select aria-label="问题图表排序方法" id="method"></select><select aria-label="筛选问题" id="filter"><option value="all">全部题目</option><option value="miss">前 K 未命中</option><option value="drop">首条退步</option><option value="loss">直接证据减少</option></select></div></div>
+<p class="note">每格显示首条 2 分排名，横线代表本榜无直接证据。橙底表示前 K 未命中，橙框表示命中但首条落后于四路 RRF。点击题号查看原文。</p>
+<div id="grid"></div>
+<div class="row"><select aria-label="选择题目" id="question"></select><a href="#practice" id="jump">已选 0 段 ↓</a></div>
+<div id="topic"></div><div id="methods"></div>
+<div class="bar" id="tools"><div class="row"><select id="show" aria-label="显示候选范围"><option value="top">前 K 段</option><option value="run">当前方法全部</option><option value="direct">池内全部 2 分</option><option value="pool">完整标注池</option></select><select id="language" aria-label="筛选原文语言"><option value="all">全部语言</option><option value="zh">中文</option><option value="en">英文</option></select></div><small id="count"></small></div>
+<div id="list"></div>
+</section>
+<section id="practice"><div class="eyebrow">03　/　上下文构建练习</div><h2>假如只能交给模型几段原文，你会选哪几段？</h2>
+<p class="note">在上方勾选片段，按勾选顺序编号。练习时留意重复事实、限定条件与互补信息。切换题目会清空选择。这里按可见文本字符粗略练习预算，实际应用要用生成模型的分词器计算 Token。</p>
+<div class="bar" style="margin-top:10px"><label>字符预算 <input id="budget" type="number" step="100" min="1" value="2000"></label><b id="usage" aria-live="polite"></b></div>
+<textarea id="context" readonly rows="7" aria-label="带来源的模拟上下文" placeholder="请在上方手动勾选段落。这里只组装题面、出处和原文，不带标签、判分理由或参考答案。"></textarea>
+<div class="bar"><div class="row"><button id="copy">复制上下文</button><button id="clear">清空</button><small id="status" role="status"></small></div><nav><a href="#cases">继续选段 ↑</a><a href="#overview">回到总表 ↑</a></nav></div></section>
+</main><footer>MedLens　·　离线学习页　·　不请求外部服务，不生成医疗建议</footer>
+<script>
+"use strict";
+const data=__RELEASE50__;
+const $=id=>document.getElementById(id);
+const names={bm25:"BM25",dense:"Dense",rrf:"四路 RRF",zh:"中文重排",en:"英文重排"},methods=Object.keys(names);
+const el=(name,value,cls="")=>{const e=document.createElement(name);if(value!=null)e.textContent=value;e.className=cls;return e};
+function btn(text,active,action){const b=el("button",text);b.setAttribute("aria-pressed",active);b.onclick=action;return b}
+const pct=v=>(v*100).toFixed(2)+"%";
+let split="test",k=5,method="zh",q=data.test[0],picked=new Map();
+const pos=(x,m,id)=>x.runs[m].indexOf(id)+1;
+const first=(x,m)=>Math.min(...x.docs.filter(d=>d.grade===2).map(d=>pos(x,m,d.id)||Infinity));
+const mark=r=>isFinite(r)?"第 "+r+" 名":"—";
+function totals(){
+ const qs=data[split],n=qs.length;
+ $("splits").replaceChildren(...["test","dev"].map(s=>btn((s==="test"?"新增测试题":"开发题")+" "+data[s].length,split===s,()=>{if(split!==s){split=s;q=data[s][0];picked.clear();$("filter").value="all";draw()}})));
+ $("cutoffs").replaceChildren(...[1,3,5,10].map(t=>btn("Top "+t,k===t,()=>{k=t;draw()})));
+ $("scope").textContent=n+" 题　·　"+qs.reduce((a,x)=>a+x.docs.length,0)+" 个标注配对　·　"+qs.reduce((a,x)=>a+x.docs.filter(d=>d.grade===2).length,0)+" 个直接支持";
+ const fields=["hit","recall","mrr","ndcg","found"];
+ const scores=methods.map(m=>fields.map(f=>qs.reduce((a,x)=>a+x.metrics[k][m][f],0)/(f==="found"?1:n)));
+ const body=$("totals").tBodies[0];body.replaceChildren();
+ methods.forEach((m,i)=>{const tr=el("tr");tr.append(el("th",names[m]));
+ scores[i].forEach((v,j)=>{const best=Math.max(...scores.map(r=>r[j]));
+ const cell=el("td",j<2?pct(v):j===4?v:v.toFixed(4),Math.abs(best-v)<1e-10?"win":"");
+ const line=el("span",null,"track"),fill=el("i");fill.style.width=pct(v/(j===4?best||1:1));line.append(fill);cell.append(line);tr.append(cell)});body.append(tr)});
+ $("summary").textContent="前 "+k+" 至少有一条直接证据的题数　"+methods.map((m,i)=>names[m]+" "+Math.round(scores[i][0]*n)+"/"+n).join("　·　");
+}
+function grid(){
+ $("method").value=method;
+ const board=$("grid");board.replaceChildren();
+ for(const x of data[split]){
+ const r=first(x,method),fall=r>first(x,"rrf"),miss=r>k,loss=x.metrics[k][method].found<x.metrics[k].rrf.found;
+ if(!({all:true,miss,drop:fall,loss})[$("filter").value])continue;
+ const b=btn(x.id,x===q,()=>select(x));b.append(el("span",mark(r)));b.className=miss?"miss":fall?"drop":"";
+ b.title=x.text+" · 四路 RRF "+mark(first(x,"rrf"));board.append(b)}
+ if(!board.childElementCount){const tip=el("p","没有符合条件的题目。下方仍可查看任意题。","note");tip.style.gridColumn="1/-1";board.append(tip)}
+}
+function select(x){if(q!==x){picked.clear();q=x}grid();topic()}
+function choose(m){method=m;grid();topic()}
+function topic(){
+ $("question").value=q.id;
+ $("topic").replaceChildren(el("h3",q.id+"　"+q.text),el("p",q.english,"note"));
+ const rules=el("details");rules.append(el("summary","展开标注标准"),el("p",q.criteria));$("topic").append(rules);
+ $("methods").replaceChildren(...methods.map(m=>{const b=btn(names[m],method===m,()=>choose(m)),r=first(q,m);b.append(el("span",mark(r)+" · "+q.metrics[k][m].found+" 条命中"));return b}));
+ const lost=q.docs.filter(d=>d.grade===2&&(pos(q,"rrf",d.id)||Infinity)<=k&&(pos(q,method,d.id)||Infinity)>k);
+ const add=q.docs.filter(d=>d.grade===2&&(pos(q,method,d.id)||Infinity)<=k&&(pos(q,"rrf",d.id)||Infinity)>k);
+ const note=el("p",names[method]+" @"+k+" 与四路 RRF 相比，直接证据进入 "+add.length+" 条，退出 "+lost.length+" 条。","hint");
+ if(lost.length){const b=el("button","查看全部直接证据");b.onclick=()=>{$("show").value="direct";$("language").value="all";docs()};note.append(" ",b)}
+ $("topic").append(note);docs();practice()
+}
+function docs(){
+ const area=$("list"),mode=$("show").value,l=$("language").value;
+ const rank=d=>pos(q,method,d.id)||Infinity;
+ const list=q.docs.filter(d=>(l==="all"||d.language===l)&&({pool:true,run:isFinite(rank(d)),top:rank(d)<=k,direct:d.grade===2})[mode]).sort((a,b)=>rank(a)-rank(b));
+ $("count").textContent=names[method]+"　"+list.length+" 段";area.replaceChildren();
+ for(const d of list){
+ const a=el("article"),line=el("div",null,"bar"),left=el("div",null,"row");
+ left.append(el("b",isFinite(rank(d))?mark(rank(d)):"未入当前榜"),el("span",["0 分 · 无支持","1 分 · 部分支持","2 分 · 直接支持"][d.grade],"pill g"+d.grade),el("small",d.language==="en"?"英文":"中文"));
+ const box=el("input");box.type="checkbox";box.checked=picked.has(d.id);box.onchange=()=>{if(box.checked)picked.set(d.id,d);else picked.delete(d.id);practice()};
+ const lab=el("label");lab.append(box," 加入模拟上下文");line.append(left,lab);
+ a.append(line,el("h3",d.title||d.id),el("p",d.source+"　·　"+d.id,"note"),el("p",methods.map(m=>names[m]+" "+(pos(q,m,d.id)||"—")).join("　/　"),"note"));
+ if(d.quote)a.append(el("blockquote",d.quote));
+ if(d.reason)a.append(el("p",d.reason));
+ const t=el("details"),raw=el("pre"),at=d.quote?d.text.indexOf(d.quote):-1;
+ if(at<0)raw.textContent=d.text;else raw.append(d.text.slice(0,at),el("mark",d.quote),d.text.slice(at+d.quote.length));
+ t.append(el("summary","查看完整片段"),raw);a.append(t);area.append(a)}
+ if(!list.length)area.append(el("p","当前条件下没有片段。","hint"))
+}
+function practice(){
+ const rows=Array.from(picked.values()),v=rows.length?[q.text,...rows.map((d,i)=>"[S"+(i+1)+"] "+d.source+" | "+(d.title||"")+" | "+d.id+"\n"+d.text)].join("\n\n"):"";
+ $("context").value=v;$("jump").textContent="已选 "+rows.length+" 段 ↓";$("status").textContent="";$("copy").disabled=!v;
+ const size=Array.from(v).length,budget=Number($("budget").value),valid=Number.isInteger(budget)&&budget>0;
+ $("usage").textContent=size+" 字符　·　"+(!valid?"请输入正整数":size>budget?"超出 "+(size-budget):"剩余 "+(budget-size));$("usage").className=!valid||size>budget?"warn":"";
+}
+function draw(){totals();$("question").replaceChildren(...data[split].map(x=>new Option(x.id+" "+x.text,x.id)));grid();topic()}
+methods.forEach(m=>$("method").add(new Option(names[m],m)));
+$("filter").onchange=grid;$("method").onchange=e=>choose(e.target.value);
+$("question").onchange=e=>select(data[split].find(x=>x.id===e.target.value));
+$("show").onchange=$("language").onchange=docs;
+$("clear").onclick=()=>{picked.clear();docs();practice()};$("budget").oninput=practice;
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("context").value);$("status").textContent="已复制"}catch{$("context").select();$("status").textContent="文本已选中，请手动复制"}};
+function deep(){const id=location.hash.slice(1),s=["test","dev"].find(s=>data[s].some(x=>x.id===id));if(s){split=s;k=5;method="zh";$("show").value="top";$("language").value="all";q=data[s].find(x=>x.id===id);picked.clear();$("filter").value="all";draw();$("cases").scrollIntoView()}}
+draw();deep();window.addEventListener("hashchange",deep);
+document.querySelectorAll("a[href^='#P']").forEach(a=>a.addEventListener("click",()=>{if(a.hash===location.hash)deep()}));
+</script></body></html>

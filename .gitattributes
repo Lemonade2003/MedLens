@@ -1,0 +1,6 @@
+# The lab pins byte-level digests of prompts, code and offline records.
+# Do not let core.autocrlf change the artifacts when cloning.
+* -text
+*.png binary
+*.jpg binary
+*.pdf binary

@@ -1,0 +1,102 @@
+{
+  "P01": {
+    "en": ["ABO", "ABO blood group", "ABO blood type", "ABO typing", "ABO grouping", "blood typing"],
+    "zh": ["ABO血型", "ABO 血型", "ABO血型系统", "ABO血型鉴定", "血型鉴定"],
+    "intent": ["输血前", "输血", "供血者", "献血者", "受血者", "配血", "血型相容", "血型不合", "血型匹配", "transfusion", "pretransfusion", "donor", "recipient", "blood type matching", "match", "compatibility", "compatible", "incompatible", "incompatibility", "crossmatching"]
+  },
+  "P02": {
+    "en": ["creatine kinase", "CK", "creatine phosphokinase", "CPK"],
+    "zh": ["肌酸激酶", "肌酸磷酸激酶", "磷酸肌酸激酶"],
+    "intent": ["剧烈运动", "高强度运动", "剧烈活动", "运动后", "采血前", "升高", "偏高", "strenuous exercise", "intense exercise", "vigorous exercise", "heavy exercise", "physical activity", "physical exertion", "exercise", "before the test", "elevated", "high levels", "increase", "raise", "rise"]
+  },
+  "P03": {
+    "en": ["potassium", "serum potassium", "blood potassium", "plasma potassium", "K", "K+"],
+    "zh": ["血钾", "血清钾", "血浆钾", "钾（K）", "钾(K)", "钾离子", "钾"],
+    "intent": ["绍兴市人民医院", "参考区间", "参考范围", "参考值", "儿童", "小儿", "年龄", "10岁", "10 岁", "Shaoxing People's Hospital", "reference interval", "reference range", "children", "pediatric", "10 years"]
+  },
+  "P04": {
+    "en": ["fasting plasma glucose", "FPG", "fasting blood glucose", "FBG", "fasting blood sugar", "FBS"],
+    "zh": ["空腹血浆葡萄糖", "空腹血糖", "空腹血葡萄糖"],
+    "intent": ["NIDDK", "禁食", "空腹时间", "至少", "小时", "检测前", "fasting", "fast for", "at least", "hours", "overnight", "before the test", "without eating", "do not eat or drink", "nothing to eat or drink"]
+  },
+  "P05": {
+    "en": ["ApoB", "Apo B", "Apo-B", "apolipoprotein B", "apoprotein B"],
+    "zh": ["载脂蛋白B", "载脂蛋白 B"],
+    "intent": ["脂蛋白颗粒", "脂蛋白粒子", "血脂", "反映", "衡量", "指示", "lipoprotein particles", "lipoprotein particle", "particles", "lipoproteins", "lipid profile", "reflects", "indicates", "represents", "a measure of", "measures", "marker of", "estimate of"]
+  },
+  "P06": {
+    "en": ["D-dimer", "D dimer", "D-dimers", "Ddimer"],
+    "zh": ["D-二聚体", "D二聚体", "D 二聚体", "D－二聚体"],
+    "intent": ["升高", "偏高", "阳性", "血栓", "血凝块", "部位", "定位", "位置", "elevated", "high levels", "positive", "blood clot", "clotting", "thrombosis", "location", "locate", "where the clot", "where a blood clot", "where it is", "site of thrombosis"]
+  },
+  "P07": {
+    "en": ["free T4", "FT4", "free thyroxine", "unbound T4", "bound T4", "protein-bound T4", "bound thyroxine", "thyroxine", "T4"],
+    "zh": ["游离甲状腺素", "游离型甲状腺素", "游离T4", "游离型T4", "结合型T4", "结合T4", "结合型甲状腺素", "甲状腺素"],
+    "intent": ["进入组织", "人体组织", "组织细胞", "进入细胞", "直接进入", "body tissues", "tissues", "enters", "enter cells", "gets into", "moves into", "passes into", "available to tissues"]
+  },
+  "P08": {
+    "en": ["fecal calprotectin", "faecal calprotectin", "stool calprotectin", "calprotectin", "FCP"],
+    "zh": ["粪便钙卫蛋白", "粪钙卫蛋白", "粪便钙保护蛋白", "钙卫蛋白"],
+    "intent": ["炎症性肠病", "炎性肠病", "肠易激综合征", "肠易激综合症", "肠道炎症", "鉴别", "区分", "inflammatory bowel disease", "IBD", "irritable bowel syndrome", "IBS", "intestinal inflammation", "bowel inflammation", "distinguish", "differentiate", "tell the difference", "rule out"]
+  },
+  "P09": {
+    "en": ["urine immunofixation electrophoresis", "urinary immunofixation electrophoresis", "urine immunofixation", "immunofixation electrophoresis, urine", "urine IFE", "UIFE"],
+    "zh": ["尿免疫固定电泳", "尿液免疫固定电泳", "尿蛋白免疫固定电泳", "尿免疫固定", "免疫固定电泳"],
+    "intent": ["青岛市第八人民医院", "留尿", "尿量", "尿标本", "标本采集", "标本量", "送检量", "采集量", "最少", "至少", "不少于", "毫升", "mL", "minimum volume", "sample volume", "urine collection"]
+  },
+  "P10": {
+    "en": ["nitrites in urine", "nitrite in urine", "urine nitrite", "urinary nitrite", "nitrites", "nitrite", "NIT"],
+    "zh": ["尿亚硝酸盐", "尿液亚硝酸盐", "亚硝酸盐"],
+    "intent": ["尿检", "尿常规", "尿液分析", "尿液中", "形成", "产生", "转化", "生成", "urinalysis", "urine test", "in urine", "in your urine", "formed", "formation", "produce", "convert", "turn into", "change into", "cause"]
+  },
+  "P11": {
+    "en": ["hepatitis B triple panel", "HBV triple panel", "triple panel", "three-test panel", "hepatitis B screening", "HBV screening", "hepatitis B", "HBV"],
+    "zh": ["乙肝三联筛查", "乙肝三联检测", "乙肝三项", "乙肝筛查", "乙型肝炎筛查", "乙型肝炎", "乙肝"],
+    "intent": ["美国疾控中心", "美国疾病控制与预防中心", "CDC", "成年人", "成人", "首次筛查", "三项检测", "推荐", "adults", "initial screening", "first time", "previously screened", "three tests", "three blood tests", "serologic markers", "includes", "consists of", "recommends"]
+  },
+  "P12": {
+    "en": ["amylase", "alpha-amylase", "α-amylase", "AMY"],
+    "zh": ["淀粉酶", "α-淀粉酶", "α淀粉酶"],
+    "intent": ["来源", "主要来自", "主要由", "产生", "分泌", "合成", "器官", "organs", "produced by", "produced in", "made by", "made in", "secreted by", "comes from", "sources of", "most of the amylase", "mainly", "primarily"]
+  },
+  "P13": {
+    "en": ["white blood cell differential", "WBC differential", "leukocyte differential", "differential white blood cell count", "blood differential", "differential count", "peripheral blood smear", "blood film", "blood smear", "automated differential", "manual differential"],
+    "zh": ["白细胞分类", "白细胞分类计数", "白细胞五分类", "外周血分类", "外周血涂片", "血涂片", "血常规"],
+    "intent": ["仪器", "自动分类", "五分类", "人工分类", "人工复核", "涂片复检", "镜检", "显微镜", "automated analyzer", "automated cell counter", "five-part differential", "5-part differential", "manual review", "smear review", "microscopic examination", "under a microscope", "by hand"]
+  },
+  "P14": {
+    "en": ["serum uric acid", "blood uric acid", "uric acid", "serum urate", "urate", "SUA"],
+    "zh": ["血尿酸", "血清尿酸", "尿酸", "高尿酸血症"],
+    "intent": ["饮食", "食物", "肉类", "海鲜", "海产品", "过量摄入", "升高", "偏高", "diet", "foods", "meat", "meats", "seafood", "eating too much", "high intake", "increase", "raise", "elevated", "high levels"]
+  },
+  "P15": {
+    "en": ["tumor marker", "tumor markers", "tumour marker", "tumour markers", "cancer markers", "tumor biomarkers"],
+    "zh": ["肿瘤标志物", "肿瘤标记物", "肿瘤标志", "肿瘤标记"],
+    "intent": ["体检", "升高", "偏高", "阳性", "癌症", "确诊", "诊断", "单独", "elevated", "high levels", "positive result", "higher than normal", "diagnose cancer", "cancer diagnosis", "confirm cancer", "have cancer", "mean cancer", "by itself", "alone"]
+  },
+  "P16": {
+    "en": ["cortisol", "hydrocortisone"],
+    "zh": ["皮质醇", "氢化可的松"],
+    "intent": ["样本", "标本", "样品", "采集", "留取", "血液", "抽血", "检测方法", "sample", "samples", "specimen", "specimen type", "collection", "collect", "blood sample", "blood test", "measured in", "test measures", "types of tests"]
+  },
+  "P17": {
+    "en": ["MCV", "mean corpuscular volume", "mean cell volume", "mean red cell volume"],
+    "zh": ["平均红细胞体积", "红细胞平均体积", "平均红血球体积", "平均红细胞容积"],
+    "intent": ["血常规", "全血细胞计数", "指标", "含义", "定义", "表示", "反映", "complete blood count", "CBC", "full blood count", "FBC", "blood test", "what is", "stands for", "measures", "means", "indicates"]
+  },
+  "P18": {
+    "en": ["ferritin", "serum ferritin", "blood ferritin", "ferritin blood test"],
+    "zh": ["铁蛋白", "血清铁蛋白"],
+    "intent": ["铁储备", "铁贮备", "储存铁", "贮存铁", "铁储存", "储铁", "体内铁", "血液检查", "iron stores", "stored iron", "iron storage", "iron reserves", "stores iron", "iron stored", "how much iron", "iron in your body", "blood test"]
+  },
+  "P19": {
+    "en": ["vaginal discharge test", "vaginal discharge examination", "vaginal secretion test", "vaginal wet mount", "wet prep"],
+    "zh": ["白带常规", "白带检查", "阴道分泌物常规", "阴道分泌物检查", "阴道分泌物", "白带"],
+    "intent": ["苏州科技城医院", "月经周期", "月经", "经期", "生理期", "检查时间", "检查时机", "取样时间", "采样时间", "menstrual cycle", "menstrual period", "menstruation", "timing", "when to test"]
+  },
+  "P20": {
+    "en": ["NT-proBNP", "NT-pro-BNP", "NTproBNP", "NT proBNP", "N-terminal pro-B-type natriuretic peptide", "N-terminal pro-brain natriuretic peptide", "N-terminal proBNP"],
+    "zh": ["氨基末端脑钠肽前体", "氨基末端脑钠肽原", "N末端脑钠肽前体", "N端脑钠肽前体", "N端脑钠肽原", "N端B型利钠肽原", "氨基末端B型利钠肽原"],
+    "intent": ["前体", "前体物质", "裂解", "切割", "分解", "片段", "来源", "precursor", "prohormone", "cleavage", "cleaved", "split into", "splits into", "broken down", "breaks down", "fragment", "derived from", "formed from"]
+  }
+}

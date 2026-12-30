@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>MedLens · 清洗前后对照</title>
+<style>
+:root{--sea:#00685e;--ink:#193736;--line:#d6e1de;--sub:#587170;--bg:#f3f7f5;--mint:#e3f3ed}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);margin:0;font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}main{width:94%;max-width:1480px;margin:auto;padding-bottom:24px}
+header,.row,nav,.lead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.lead,.between{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--line)}.logo{font-size:21px;font-weight:700;letter-spacing:-.65px}.logo b{display:inline-block;color:white;background:var(--sea);padding:1px 7px;border-radius:9px;margin-right:9px}.logo span{font-size:13px;color:var(--sea);font-weight:500;letter-spacing:1px;margin-left:12px}nav{gap:16px}a{color:var(--sea);text-underline-offset:4px}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:16px}.lead{padding:16px 0}.muted,small,footer{color:var(--sub);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card,.box,details{border:1px solid var(--line);border-radius:12px;background:white;padding:12px 16px}.card b{font-size:24px;line-height:1.45;display:block;letter-spacing:-.5px;color:var(--sea)}.card strong{font-size:13px}.card i{font-style:normal;color:var(--sub);font-size:14px}details{margin:12px 0;padding:9px 15px;overflow:auto}summary{cursor:pointer;font-weight:600;color:var(--sea)}
+table{border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap;width:100%;margin:10px 0}td,th{padding:5px 9px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+input,select,button{max-width:100%;min-width:0;background:white;color:inherit;font:inherit;border:1px solid #cbdbd6;border-radius:7px;padding:6px 10px}input{flex:1;min-width:220px}button,select{cursor:pointer}button:hover:not(:disabled){background:var(--mint);border-color:var(--sea);color:var(--sea)}button:disabled{opacity:.4;cursor:auto}
+#quick{margin:10px 0;gap:7px;font-size:13px}#quick button{padding:3px 8px;color:var(--sea)}
+#choice{min-width:140px;flex:1}.big{font-weight:600}.label{display:inline-block;font-size:12px;background:var(--mint);color:var(--sea);padding:2px 8px;border-radius:5px}.review{color:#7c4c13;background:#fff1d9}.exclude{background:#ffece4;color:#893e26}#title{font-size:16px;font-weight:600}#meta{padding:7px 0 0;overflow-wrap:anywhere}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.pair>.box{padding:0;overflow:hidden;min-width:0}.pair .row{padding:10px 15px;border-bottom:1px solid var(--line)}.pane{height:max(350px,calc(100vh - 558px));padding:14px 17px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;scrollbar-width:thin}.notice{border-radius:8px;background:var(--bg);color:var(--sub);padding:12px 15px}mark{color:#903c2d;background:#ffdfce}.highlight{padding:2px 6px;border-radius:4px;font-size:12px}footer{padding-top:12px}#current{margin-top:10px}a[hidden]{display:none}
+@media(max-width:850px){.cards{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}.card{padding:9px}.card b{font-size:20px}#choice{flex-basis:100%}.pane{height:315px}.lead{gap:6px}h1{font-size:22px}nav{font-size:13px;gap:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo"><b>＋</b>MedLens <span>数据清洗　/　质量审计</span></div><nav><a href="../../docs/03-cleaning.md">处理笔记</a><a href="../loaded/index.html">原始加载</a><a href="../chunks/index.html">清洗后分块</a><a href="review.csv">待复核清单</a></nav></header>
+<div class="lead"><div><h1>哪些内容进入了检索语料？</h1><p class="muted" id="lead"></p></div><a href="all.csv">查看全部文档决策 ↗</a></div>
+<section class="cards" id="cards"></section>
+<details><summary>展开六类来源、噪声规则和去重结果</summary><div id="data"></div></details>
+<div class="row"><input id="q" type="search" aria-label="搜索清洗记录" placeholder="搜索有改动的文档、关键词或 ID"><select id="source" aria-label="来源"><option value="">所有来源</option></select><select id="status" aria-label="处理状态"><option value="">清洗、移出与待复核</option><option value="cleaned">局部清洗</option><option value="exclude">移出主库</option><option value="review">待复核</option></select><select id="reason" aria-label="处理原因"><option value="">所有原因</option></select><button id="reset">重置</button></div>
+<div class="row" id="quick"><span class="muted">示例</span></div>
+<section class="box">
+<div class="row"><span class="big" id="found"></span><select id="choice" aria-label="选择文档"></select><button id="back">← 上一条</button><button id="next">下一条 →</button></div>
+<div id="current"><div class="row"><span id="pill"></span><span id="title"></span><a id="original" target="_blank" rel="noopener">回到加载页 ↗</a><a id="chunk" target="_blank" rel="noopener">查看分块 ↗</a></div><div id="meta" class="muted"></div></div>
+</section>
+<div class="pair" id="compare">
+<section class="box"><div class="row between"><h2>加载原文 <small id="n1"></small></h2><button id="jump">定位首处变动</button></div><div class="pane" id="before"></div></section>
+<section class="box"><div class="row between"><h2>进入分块的正文 <small id="n2"></small></h2><mark class="highlight">左侧橙色为移出的文字</mark></div><div class="pane" id="after"></div></section>
+</div>
+<footer>原件与首次加载快照已保留。此页只列出有改动或需复核的记录。索引候选集另做分块级复核与去重，尚未向量化。资料仅供本地研究。</footer>
+</main>
+<script type="application/json" id="payload">__DATA__</script>
+<script>
+'use strict';
+const $=n=>document.getElementById(n),{stats:s,rows}=JSON.parse($('payload').textContent),num=n=>n.toLocaleString('en-US'),d=s.decisions;
+const why={front_matter:'封面、前言或服务介绍',contact_directory:'通讯录',contact_note:'联系或办公信息',price:'收费列',administrative_field:'行政字段或时限',name_only:'仅有项目名称',unresolved_row:'表格行主体不明确',incomplete_record:'缺少独立信息',section_label:'仅为章节标题',document_control:'文件控制信息',source_note:'出处说明',repeated_header:'重复页眉',repeated_footer:'重复页脚',contents:'目录页',unattached_table_note:'无法归属的表外注释',promotion:'活动与科室宣传',publication_note:'出版说明',directory_or_credit:'资源目录或署名',bibliography:'文献列表',navigation:'导航与跳转',byline:'文章署名或图片说明',administrative_only:'纯行政内容',layout:'布局占位符',unresolved_grid:'复杂表需复核',check_page_context:'页面待复核',empty_after_cleaning:'无剩余正文'};
+const statuses={exclude:'移出主库',review:'待复核',cleaned:'局部清洗'};
+const names={contact:'联系方式格式',contact_terms:'含电话等宽泛关键词',footer:'返回目录',admin_columns:'行政字段标签',navigation:'固定导航文本',doc_control:'文件控制或目录标记'};
+$('lead').textContent='从 '+num(s.loaded)+' 份加载文档开始，保留 '+num(d.keep)+' 份原文，局部清洗 '+num(d.cleaned)+' 份。';
+for(const [name,val,desc] of [['参与分块',num(s.documents),'另移出 '+num(d.exclude)+' 份，待复核 '+num(d.review)+' 份'],['分块数量',num(s.before.chunks)+' → '+num(s.after.chunks),'长度上限保持为 512 Token'],['联系方式规则命中',num(s.before.hits.contact)+' → '+num(s.after.hits.contact),'按分块统计，包含电话和邮箱格式'],['待索引分块',num(s.eligible.chunks),'另有 '+s.candidate_audit.review+' 块待复核，合并 '+s.candidate_audit.duplicate+' 个重复项']]){
+ const c=document.createElement('div');c.className='card';c.innerHTML='<strong>'+name+'</strong><b>'+val+'</b><small>'+desc+'</small>';$('cards').append(c)
+}
+let summary='<table><tr><th>来源</th><th>保留</th><th>局部清洗</th><th>移出</th><th>待复核</th><th>清洗前块数</th><th>清洗后块数</th></tr>';
+for(const [k,v]of Object.entries(s.collections)){
+ $('source').add(new Option(v.label,k));summary+='<tr><td>'+v.label+'</td>'+[v.keep,v.cleaned,v.exclude,v.review,s.before.sources[k],s.after.sources[k]].map(n=>'<td>'+num(n)+'</td>').join('')+'</tr>';
+}
+summary+='</table><table><tr><th>可复查的规则</th><th>清洗前</th><th>清洗后</th><th>待索引</th></tr>';
+for(const [k,n]of Object.entries(s.before.hits))summary+='<tr><td>'+names[k]+'</td><td>'+n+'</td><td>'+s.after.hits[k]+'</td><td>'+s.eligible.hits[k]+'</td></tr>';
+$('data').innerHTML=summary+'</table><p>各规则可能重叠。命中数反映已知格式，无法估计所有无关内容的比例。正文相同但标题不同仍可能代表不同检验项目，查阅 <a href="duplicates.csv">重复正文清单</a> 或 <a href="../chunks/selection.csv">分块筛选明细</a>。</p>';
+for(const [k,n] of Object.entries(s.reasons).sort((a,b)=>b[1]-a[1]))$('reason').add(new Option((why[k]||k)+' · '+n,k));
+let filtered=[],pos=0;
+function locate(){
+ const pane=$('before'),mark=pane.querySelector('mark');if(!mark)return;
+ pane.scrollTop+=mark.getBoundingClientRect().top-pane.getBoundingClientRect().top-70;
+ $('after').scrollTop=pane.scrollTop
+}
+function show(i){
+ pos=i;const r=filtered[i];$('choice').value=r.id;$('back').disabled=!i;$('next').disabled=i===filtered.length-1;
+ $('title').textContent=r.title+(r.title===r.heading?'':' · '+r.heading);
+ $('pill').className='label '+r.status;$('pill').textContent=statuses[r.status];
+ $('meta').textContent=r.id+'　/　'+r.locator+'　/　'+Object.keys(r.reasons).map(k=>why[k]||k).join('、');
+ $('original').href='../loaded/index.html#id='+encodeURIComponent(r.id);
+ $('chunk').href='../chunks/index.html#id='+encodeURIComponent(r.id)+'&part=1';$('chunk').hidden=!r.after;
+ const before=$('before'),after=$('after');before.replaceChildren();after.replaceChildren();let prev=0;const letters=Array.from(r.body),slice=(a,b)=>letters.slice(a,b).join('');
+ function removed(a,b){if(b>a){const z=document.createElement('mark');z.textContent=slice(a,b);before.append(z)}}
+ for(const [a,b] of r.source_spans){removed(prev,a);const kept=slice(a,b);before.append(kept);after.append(kept);prev=b}
+ removed(prev,letters.length);
+ if(!r.after){const n=document.createElement('p');n.className='notice';n.textContent=r.status==='review'?'保留原文，等待核对。当前没有进入分块。':'本条未进入医学知识分块。可在加载页查看原始来源和完整元数据。';after.append(n)}
+ $('n1').textContent=' · '+num(r.before)+' 字符';$('n2').textContent=' · '+num(r.after)+' 字符';
+ before.scrollTop=after.scrollTop=0;if(r.after)locate()
+}
+function filter(id){
+ const q=$('q').value.toLowerCase().trim(),g=$('source').value,a=$('status').value,z=$('reason').value;
+ filtered=rows.filter(r=>(!g||r.collection===g)&&(!a||r.status===a)&&(!z||r.reasons[z])&&(!q||[r.title,r.heading,r.id,r.body].join(' ').toLowerCase().includes(q)));
+ $('found').textContent=num(filtered.length)+' 条';$('choice').replaceChildren();$('current').hidden=!filtered.length;$('compare').style.display=filtered.length?'':'none';
+ $('next').disabled=$('back').disabled=true;
+ if(!filtered.length)return;
+ const f=document.createDocumentFragment();
+ for(const r of filtered)f.append(new Option(r.id+'　·　'+r.heading,r.id));$('choice').append(f);
+ show(Math.max(0,filtered.findIndex(r=>r.id===id)))
+}
+function jump(id){for(const k of ['q','source','status','reason'])$(k).value='';filter(id)}
+for(const [label,id]of [['只剩页脚','cn-qd8:p47'],['混合正文','cn-qd8:p76'],['去掉收费列','cn-qd8:p84t1r3'],['网页长表','v2cn-jning:1'],['文献与检验表','v2ta-hbscreen:44'],['待核对的续行','cn-bd-lab:p7t1r1']]){
+ if(rows.some(r=>r.id===id)){const b=document.createElement('button');b.textContent=label;b.onclick=()=>jump(id);$('quick').append(b)}
+}
+$('q').oninput=$('source').onchange=$('status').onchange=$('reason').onchange=()=>filter();
+$('choice').onchange=()=>show($('choice').selectedIndex);$('reset').onclick=()=>jump();
+$('next').onclick=()=>show(pos+1);$('back').onclick=()=>show(pos-1);$('jump').onclick=locate;
+function initial(){jump(new URLSearchParams(location.hash.slice(1)).get('id')||'cn-qd8:p84t1r3')}
+window.onhashchange=initial;initial()
+</script></body></html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>MedLens · 数据加载工作台</title>
+<style>
+:root{--ink:#152f36;--sub:#597279;--sea:#00685f;--soft:#e4f4ee;--line:#dbe4e3;--amber:#8d5214;--bg:#f4f7f6}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.65 'Segoe UI','Microsoft Yahei',sans-serif}
+main{max-width:1540px;width:94%;margin:auto;padding-bottom:28px}
+header,.line,.actions,nav,.paging,.examples,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid var(--line);justify-content:space-between}
+.logo{font-weight:730;font-size:21px;letter-spacing:-.6px;display:flex;gap:10px;align-items:center}
+.logo svg{width:34px;height:34px}.step{font-size:13px;letter-spacing:1px;font-weight:500;margin-left:9px;color:var(--sea)}
+a{color:var(--sea);text-underline-offset:4px;text-decoration-thickness:1px}
+nav a{text-decoration:none;padding:2px 5px}nav a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-.7px}h2{font-size:21px;line-height:1.4}h3{font-size:15px}
+small,.sub,footer{font-size:13px;color:var(--sub)}.hero{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 0 16px}
+.numbers{display:flex;gap:24px}.numbers b{display:block;font:650 24px/1.3 'Segoe UI',sans-serif;color:var(--sea);letter-spacing:-.4px}
+button,input,select{color:inherit;background:white;border-radius:8px;border:1px solid #cddbd9;font:inherit;padding:6px 12px;min-width:0}
+button,select,summary{cursor:pointer}button:hover:not(:disabled),button[aria-pressed=true]{border-color:var(--sea);color:var(--sea);background:var(--soft)}button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #3ab6a6;outline-offset:1px}
+#groups{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.source{border-radius:12px;padding:13px 15px;text-align:left;border-color:var(--line);line-height:1.4}
+.source b{display:block;font-size:15px}.source span{font-size:22px;font-weight:650;margin-right:5px}.source small{display:block;font-size:12px}
+.source i{display:block;background:#dfebe7;height:4px;border-radius:5px;margin-top:9px}.source em{display:block;background:#3e9689;height:100%;border-radius:5px;min-width:4px}
+details{margin:12px 0;background:white;border-radius:10px;border:1px solid var(--line);padding:10px 16px;overflow-wrap:anywhere}summary{color:var(--sea);font-weight:600}
+details p,details ul{margin:7px 0}#lesson{padding:10px 16px}#lesson[open] summary{margin-bottom:6px}
+.lesson-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}.lesson-grid section{background:var(--bg);border-radius:10px;padding:12px 15px}
+.actions{padding-top:4px}.actions input{flex:1;min-width:200px}.actions select{max-width:240px}
+.examples{padding:10px 1px 12px;font-size:13px;gap:7px}.examples button,.jump{font-size:13px;padding:3px 9px;border-radius:6px;border-color:var(--line);color:var(--sea)}
+.panel{background:white;border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.work{display:grid;grid-template-columns:minmax(275px,31%) minmax(0,1fr);gap:14px;min-height:580px;height:max(610px,calc(100vh - 458px))}
+.left{display:flex;flex-direction:column}.line,.paging{justify-content:space-between;padding:12px 16px}.line{border-bottom:1px solid var(--line)}
+.paging{border-top:1px solid var(--line);font-size:13px}.paging button{padding:4px 9px}
+#list,#detail{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#c9d9d6 transparent}
+#list{flex:1}.item{width:100%;text-align:left;border:0;border-bottom:1px solid #eef2f1;border-radius:0;padding:11px 16px;display:block}
+.item.active{background:#e5f5ef;box-shadow:inset 3px 0 var(--sea)}
+.item strong,.item small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.item strong{margin:3px 0}.item small{font-size:12px}
+.flag{color:var(--amber);background:#fff4df}.pill,.flag{font-size:12px;padding:2px 8px;border-radius:5px;display:inline-block}
+.pill{color:var(--sea);background:var(--soft)}.mono,code{font-family:Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
+#detail{padding:20px 24px;overflow-wrap:anywhere}.legend{gap:7px;margin-bottom:9px}#detail h2{margin-bottom:4px}
+#detail .sub{margin-bottom:10px}.links{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:9px 0}
+.explain{background:#f0f7f5;border-left:3px solid #8ac5b3;padding:10px 14px;border-radius:0 6px 6px 0;font-size:13px;margin:14px 0}
+.notes{padding:10px 14px;background:#fff8eb;border-radius:8px;margin:10px 0;font-size:13px;color:#774916}
+.text,pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.text{font-size:15px;line-height:1.92;margin-top:8px}.field{border-top:1px solid var(--line);margin:10px 0;padding-top:10px}
+pre{font:13px/1.6 Consolas,monospace}mark{background:#ffecb5;border-radius:3px}.scroll{overflow:auto;max-height:390px}
+table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:8px;border:1px solid var(--line);text-align:left;vertical-align:top;min-width:92px}
+th{background:#eff5f4}footer{padding-top:14px}.empty{padding:20px}
+@media(max-width:1040px){#groups{grid-template-columns:repeat(3,1fr)}.hero{align-items:start;flex-direction:column}.numbers{gap:24px}.lesson-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:740px){#groups{grid-template-columns:repeat(2,1fr)}.source{padding:10px}.work{display:block;height:auto}.left{height:330px;margin-bottom:12px}.actions select,.actions input{width:100%;max-width:100%}.lesson-grid{grid-template-columns:1fr}.numbers{gap:15px;flex-wrap:wrap}.numbers b{font-size:19px}.step{margin-left:0}header{gap:4px}nav{font-size:12px}#detail{padding:14px}.hero h1{font-size:24px}}
+</style>
+</head>
+<body><main>
+<header><div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#00685f"/><g stroke="#fff" fill="none" stroke-width="2.6" stroke-linecap="round"><circle cx="17" cy="17" r="9"/><path d="m24 24 7 7M13 17h8m-4-4v8"/></g></svg>MedLens <span class="step">01 &nbsp; / &nbsp; 数据加载</span></div>
+<nav><a href="../../docs/01-data-loading.md">学习笔记 ↗</a><a href="inventory.csv">文档清单</a><a href="review.csv">标记清单</a><a href="summary.json">统计明细</a></nav></header>
+<section class="hero"><div><h1>从原始资料到 LangChain 文档</h1><p class="sub">点击来源查看处理逻辑，选一条记录回看正文、位置与出处。</p></div><div class="numbers" id="numbers"></div></section>
+<div id="groups"></div>
+<details id="lesson"><summary>一条来源为什么能得到多条文档？了解六类加载规则与 PDF 检查结果</summary><div id="guide"></div></details>
+<div class="actions"><input id="q" type="search" aria-label="搜索文档" placeholder="搜索标题、正文、机构或 ID，如 CEA、白细胞"><select id="kind" aria-label="文档类型"><option value="">所有文档类型</option></select><select id="flag" aria-label="处理标记"><option value="">全部处理状态</option><option value="some">含任意标记</option><option value="none">无结构标记</option></select><button id="reset">重置筛选</button></div>
+<div class="examples" id="samples"><span class="sub">跟着示例看</span></div>
+<div class="work"><section class="panel left"><div class="line"><b id="count" aria-live="polite"></b><small id="scope"></small></div><div id="list"></div><div class="paging"><button id="prev">← 上一页</button><span id="page"></span><button id="next">下一页 →</button></div></section>
+<article class="panel" id="detail"></article></div>
+<footer>本地学习与质量检查 · 字面搜索仅用于浏览 · 标记提示结构或使用限制，未进行临床认证 · 未载入机翻副本，尚未分块或建索引。</footer>
+</main>
+<script id="payload" type="application/json">__PAYLOAD__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),data=JSON.parse($('payload').textContent),docs=data.rows,groups=data.groups;
+const idx=new Map(docs.map(d=>[d.id,d])),num=x=>x.toLocaleString('en-US'),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kinds={section:'问答章节',summary:'整理卡片',indicator:'指标条目',table_row:'表格行',grid:'复杂表格',page:'页面正文',article:'网页正文'};
+const tips={
+medlineplus:'按文章的问答标题保留自然章节。页面标题留在元数据里，正文保留段落和表格，参考文献区单独留在原网页。',
+health3:'每个指标保留一份英文说明。通过 biomarker_key 关联单位和区间，行号从 1 开始，区间适用条件保留在原表。',
+china_pdf:'先逐页读文字，再定位表格。常规表格按原行展示，复杂表格保留网格，跨页与合并关系保留可回查的位置。',
+china_web:'按站点定位正文，交给本地 Unstructured 解析。文字比对一致且没有表格或分节时采用元素，否则按网页结构保留。',
+international_web:'按机构选择正文区域，依照原文标题顺序读取，单独保留跨行、跨列等表格信息。',
+ai_curated:'按状态表选择原字段或修订字段。一条整理稿保留为一张卡片，每个字段可独立回查。请对照原始文献使用。'};
+const flags={caption:'短表注',catalog_only:'目录或非解读表',check_web_table:'检查网页表格',complex_table:'复杂表格',front_matter:'前置页',grid_disagreement:'两解析器表格形状不同',missing_name:'缺少独立行名',no_local_interpretation:'本行缺独立解读',possible_continuation:'疑似跨页续行',shared_cell:'引用合并单元格',shared_owner:'含共享内容的起始行',short_section:'短章节',unit_check:'单位待核'};
+const dims={definition:'指标定义',physiology:'生理意义',purpose:'检测用途'};
+const local=(p,page)=>'../knowledge/'+p.split('/').map(encodeURIComponent).join('/')+(page?'#page='+page:'');
+const link=(href,label)=>`<a target="_blank" rel="noopener noreferrer" href="${safe(href)}">${safe(label)} ↗</a>`;
+const web=(url,title)=>/^https?:\/\//i.test(url||'')?link(url,title):'';
+const jump=(id,s)=>idx.has(id)?`<button class="jump" data-id="${safe(id)}">${safe(s)}</button>`:safe(s);
+const panel=(title,value)=>`<details><summary>${safe(title)}</summary><pre>${safe(JSON.stringify(value,null,2))}</pre></details>`;
+$('numbers').innerHTML=[[data.sources,'来源记录'],[data.documents,'加载文档'],[data.flagged,'含结构标记'],[data.pdf.pages,'核对页数']].map(([x,y])=>`<div><b>${num(x)}</b><small>${y}</small></div>`).join('');
+const gkeys=data.order;
+const widths=Math.max(...gkeys.map(k=>groups[k].documents));
+$('groups').innerHTML=gkeys.map(k=>{let g=groups[k];return `<button class="source" aria-pressed="false" data-group="${k}"><b>${safe(g.label)}</b><span>${num(g.documents)}</span>条文档<small>${g.sources} 条来源 · ${g.flagged} 条含标记</small><i><em style="width:${100*g.documents/widths}%"></em></i></button>`}).join('');
+const pdfIssues=data.issues.filter(t=>t.reason=='blank_page'||t.reason=='grid_disagreement');
+$('guide').innerHTML=`<p>前五类共 ${data.original_files} 个正文文件、${data.original_sources} 条来源记录，另有 ${data.ai.concepts} 个概念的 ${groups.ai_curated.sources} 张整理卡。一条来源可以产生多个自然章节或表格行，当前只保留资料自身的结构。</p><div class="lesson-grid">${gkeys.map(k=>`<section><h3>${safe(groups[k].label)} · ${groups[k].sources} → ${num(groups[k].documents)}</h3><p>${tips[k]}</p></section>`).join('')}</div><p>PDF 的 ${data.pdf.pages} 页中 ${data.pdf.status.loaded} 页有文字，共保留 ${data.pdf.tables} 张表格，含 ${data.pdf.issues.complex_table} 张复杂表。两种解析器只核对行列数，单元格内容需要对照原页。标记可以重叠，某些标记仅代表共享信息。</p>`+pdfIssues.map(t=>{const m=docs.find(d=>d.metadata.doc_id==t.source).metadata;return `<div>${link(local(m.path,Number(t.locator.match(/\d+/)[0])),t.source+' · '+t.locator)}　${t.reason=='blank_page'?'空白页，未生成文档':flags[t.reason]}</div>`}).join('');
+for(let [k,n] of Object.entries(data.kinds))$('kind').add(new Option(kinds[k]+' · '+num(n),k));
+for(let [k,n] of Object.entries(data.flags))$('flag').add(new Option(flags[k]+' · '+num(n),k));
+$('samples').insertAdjacentHTML('beforeend',[['mp-cea-test:1','CEA 章节'],['h3-afp:indicator','AFP 关联表'],['h3-albumin:indicator','区间条件'],['cn-qd8:p47t1r2','WBC 原表'],['cn-sysu7:p1t1r5','共享单元格'],['cn-wh-ald:1','网页表格'],['v2ta-hbcohort:1','机构文章'],[docs.find(d=>d.metadata.concept_id=='ML-4498-2').id,'C4 字段修订']].map(([id,label])=>jump(id,label)).join(''));
+let group='',page=0,current=null,filtered=[],limit=24;
+const search=docs.map(d=>[d.id,d.metadata.title,d.metadata.heading,d.metadata.organization,d.metadata.concept_id,d.metadata.locator,d.page_content].join(' ').toLowerCase());
+function filter(start){
+ const q=$('q').value.trim().toLowerCase(),kind=$('kind').value,f=$('flag').value;
+ filtered=docs.filter((d,i)=>{const m=d.metadata,r=m.review_flags;return (!group||group==m.collection)&&(!q||search[i].includes(q))&&(!kind||kind==m.kind)&&(!f||(f=='some'?r.length:f=='none'?!r.length:r.includes(f)))});
+ document.querySelectorAll('.source').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.group===group)));
+ const pos=start?filtered.findIndex(x=>x.id===start):-1;
+ page=pos>=0?Math.floor(pos/limit):0;
+ select(filtered[Math.max(0,pos)]);$('list').scrollTop=0;
+ if(pos>=0){const a=$('list').querySelector('.active');$('list').scrollTop=a.getBoundingClientRect().top-$('list').getBoundingClientRect().top-8}
+}
+function showList(){
+ $('scope').textContent=group?groups[group].label:'全部来源';
+ $('count').textContent=num(filtered.length)+' 条文档';
+ const from=page*limit,rows=filtered.slice(from,from+limit);
+ $('list').innerHTML=rows.map(d=>{const m=d.metadata;return `<button class="item ${current===d?'active':''}" data-pick="${safe(d.id)}"><small>${safe(groups[m.collection].label)} · ${kinds[m.kind]} ${m.review_flags.length?' · 含标记':''}</small><strong>${safe(m.heading)}</strong><small>${safe(m.title==m.heading?m.locator:m.title)}</small></button>`}).join('')||'<div class="empty">没有匹配记录。试试缩短关键词或重置筛选。</div>';
+ $('prev').disabled=!page;$('next').disabled=from+limit>=filtered.length;$('page').textContent=(rows.length?page+1:0)+' / '+Math.ceil(filtered.length/limit);
+}
+function table(t){
+ return '<div class="scroll"><table>'+t.map(row=>'<tr>'+row.map(c=>{const tag=c.header?'th':'td';return `<${tag} colspan="${+c.cols}" rowspan="${+c.rows}">${safe(c.text)}</${tag}>`}).join('')+'</tr>').join('')+'</table></div>';
+}
+function extensions(m){
+ let html='';
+ if(m.biomarker_key){
+ html+=`<h3>${safe(m.biomarker_key)} · 关联数据</h3>`;
+ for(let [k,s] of [['units_rows','单位'],['ranges_rows','参考区间']])html+=`<p>${link(local(m.related_files[k]),s)}　${m[k].length?'第 '+m[k].join('、')+' 行':'未提供'}</p>`;
+ html+=panel('单位明细 · 保留原始写法',m.units);
+ if(m.ranges.length)html+=panel('参考区间明细 · 连同适用条件查看',m.ranges);
+ if(m.unit_review_rows.length)html+='<div class="notes">参考区间表中第 '+m.unit_review_rows.join('、')+' 行的单位需进一步核对。</div>';
+ }
+ if(m.evidence_refs){
+ html+='<h3>字段溯源 · '+safe(m.concept_id)+'</h3>'+m.evidence_refs.map(x=>`<div class="field"><b>${dims[x.dimension]}</b>　${x.corrected?'<span class="flag">采用修订</span>':'<span class="pill">保留转述</span>'}<p>${safe(x.quote)}</p><div class="links">${web(x.url,x.source)} ${web(x.more,"补充出处")} ${link(local(x.path),'本地第 '+x.record+' 条')}</div><small>${safe(x.locator)}</small></div>`).join('');
+ }
+ if(m.tables?.length)html+='<details><summary>查看网页表格 · '+m.tables.length+' 张</summary>'+m.tables.map(table).join('<br>')+'</details>';
+ if(m.values)html+='<details><summary>按列查看 · 第 '+m.row+' 行</summary><table>'+m.values.map((v,i)=>`<tr><th>${safe(m.headers[i]||'列 '+(i+1))}</th><td>${safe(v||'—')}</td></tr>`).join('')+'</table></details>';
+ if(m.element_count)html+='<p class="sub">本页 Unstructured 元素 '+m.element_count+' 个 · '+safe(Object.entries(m.element_types).map(([k,n])=>k+' × '+n).join(' / '))+'</p>';
+ return html;
+}
+function select(d){
+ current=d;showList();const el=$('detail');el.scrollTop=0;
+ if(!d){el.innerHTML='<p class="sub">请选择左侧的文档。</p>';return}
+ const m=d.metadata,r=m.review_flags,g=m.collection;
+ const badges=[groups[g].label,kinds[m.kind],m.language=='en'?'英文':'中文'].map(s=>`<span class="pill">${safe(s)}</span>`).join('');
+ let hint=r.map(s=>`<span class="flag">${safe(flags[s])}</span>`).join(' ');
+ if(m.previous_candidate)hint+='<p>可能与上一页相连，请对照 '+jump(m.previous_candidate,'上一页末行')+'。未自动拼接。</p>';
+ if(m.shared_from&&Object.keys(m.shared_from).length)hint+='<p>合并区域的起始行　'+Object.entries(m.shared_from).map(([col,row])=>jump(m.table_id+'r'+row,(m.headers[col-1]||'列 '+col)+' · 行 '+row)).join(' ')+'</p>';
+ if(r.includes('shared_owner'))hint+='<p>该行含跨行单元格，需检查文中内容适用于哪些行。</p>';
+ if(r.includes('catalog_only'))hint+='<p>这类表格可能只含目录、收费或行政信息，不能直接视为解读依据。</p>';
+ const related=docs.filter(x=>x.metadata.doc_id==m.doc_id);
+ el.innerHTML=`<div class="legend">${badges}<span class="mono">${safe(d.id)}</span></div><h2>${safe(m.heading)}</h2><p class="sub">${safe(m.title!==m.heading?m.title+' · ':'')}${safe(m.locator)}</p><p>${safe(m.organization)}</p><div class="links">${link(local(m.path,m.page),'本地原件')}${web(m.source_url,'来源网站')}${related.length>1?'<button class="jump" id="siblings">同源文档 '+related.length+' 条</button>':''}</div><div class="explain"><b>${safe(m.parser)}</b>　${tips[g]}</div>${hint?'<div class="notes">'+hint+'</div>':''}<h3>加载正文 <small> · page_content · ${num(Array.from(d.page_content).length)} 字符</small></h3><div class="text" id="text"></div>${extensions(m)}${panel('查看完整 metadata',m)}`;
+ const text=$('text'),q=$('q').value.trim(),s=d.page_content;
+ if(!q)text.textContent=s;else{
+   const j=s.toLowerCase().indexOf(q.toLowerCase());
+   if(j<0)text.textContent=s;else{let mark=document.createElement('mark');mark.textContent=s.slice(j,j+q.length);text.append(s.slice(0,j),mark,s.slice(j+q.length))}
+ }
+ if($('siblings'))$('siblings').onclick=()=>{clearControls();group=m.collection;$('q').value=m.doc_id+':';filter(d.id)};
+}
+function clearControls(){group='';for(let id of ['q','kind','flag'])$(id).value=''}
+function focusId(id){clearControls();filter(id)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.group){group=group==b.dataset.group?'':b.dataset.group;filter()}
+ if(b.dataset.pick)select(idx.get(b.dataset.pick));
+ if(b.dataset.id)focusId(b.dataset.id);
+});
+$('q').oninput=()=>filter();$('kind').onchange=$('flag').onchange=()=>filter();
+$('reset').onclick=()=>focusId();
+for(let [name,offset] of [['prev',-1],['next',1]])$(name).onclick=()=>{page+=offset;select(filtered[page*limit]);$('list').scrollTop=0};
+function initial(){const h=new URLSearchParams(location.hash.slice(1));focusId(h.get('id')||'mp-cea-test:1')}
+window.onhashchange=initial;initial();
+</script></body></html>

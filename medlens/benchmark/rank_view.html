@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MedLens · 四种检索方案对照</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153437;--muted:#50696e;--line:#d7e4e2;--teal:#016958;--tint:#def4eb;--pale:#f4f8f7}
+body{margin:0;background:#f1f5f4;color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header,main,footer{width:min(100% - 36px,1080px);margin:auto}
+header,nav,.row,.split,.tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.split{justify-content:space-between}
+header{padding:19px 0}
+header b{font-size:18px;letter-spacing:.2px}
+nav{gap:17px;font-size:14px}
+a,summary{color:var(--teal);text-underline-offset:4px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.45}
+h1{font-size:25px;margin:4px 0}
+h2{font-size:19px}
+h3{font-size:16px}
+section{background:white;border:1px solid var(--line);border-radius:14px;padding:22px 25px;margin-bottom:16px}
+small,.muted,code,footer,.letter{color:var(--muted);font-size:13px}
+.letter{text-transform:uppercase;letter-spacing:.1em;font-weight:600;color:var(--teal)}
+footer{text-align:center;padding-bottom:25px}
+button,select{font:inherit;color:inherit;background:white;border:1px solid #b5cbc6;border-radius:7px;padding:5px 12px;max-width:100%}
+button,select,summary,label{cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--teal)}
+button:disabled{cursor:default;opacity:.45}
+:focus-visible{outline:3px solid #15937f;outline-offset:2px}
+.tabs{background:#eef4f3;padding:4px;border-radius:10px;gap:4px}
+.tabs button{background:transparent;color:var(--muted);font-weight:600;border:1px solid transparent;padding:4px 14px}
+.tabs [aria-pressed=true]{background:var(--teal);color:white}
+#totals{display:grid;grid-template-columns:minmax(124px,1.1fr) repeat(4,minmax(0,1fr));align-items:stretch;margin:16px 0 10px;border-top:1px solid var(--line)}
+#totals>*{padding:10px 14px;border-bottom:1px solid #e0eae8;font-size:16px}
+#totals .lab{padding-left:0;display:flex;flex-direction:column;justify-content:center;font-size:14px}
+#totals .head{font-size:15px;line-height:1.3;align-content:center}
+#totals .best{color:#00594e;background:#effaf6;font-weight:650}
+.bar{height:5px;overflow:hidden;border-radius:4px;background:#e8efee;margin:5px 0 1px}
+.bar i{display:block;background:#8ca7ad;height:100%;border-radius:4px}
+.best .bar i{background:#17836f}
+#readout,.tip{background:var(--pale);border-left:3px solid #78b2a5;padding:10px 13px;margin:12px 0 0;font-size:14px}
+#learn{padding-top:10px}
+summary{font-weight:600}
+.explain{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 24px;margin-top:10px;font-size:14px}
+#map{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:12px 0}
+#map button{background:var(--pale);padding:6px 3px;border:1px solid transparent;line-height:1.4;position:relative}
+#map button[aria-pressed=true]{background:white;border-color:#0b7668;box-shadow:0 0 0 1px #0b7668}
+#map small{font-weight:600}
+#map button span{display:flex;justify-content:center;gap:2px;margin-top:4px}
+#map i,.pill{font-style:normal;font-weight:600;border-radius:4px;font-size:12px}
+#map i{flex:1;max-width:20px;padding:2px 0;background:#e3eae9;color:#516569}
+#map .hit,.pill.g2{background:#d5f0e6;color:#005546}
+#map .first{background:#076e60;color:white}
+#question{flex:1;min-width:0;text-overflow:ellipsis}
+#topic{padding-top:15px;margin:16px 0 11px;border-top:1px solid var(--line)}
+#plans{margin:10px 0;font-size:14px}
+#plans p{padding-top:5px}
+#methods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+#methods button{text-align:left;padding:10px 13px;background:var(--pale);border-color:transparent}
+#methods button[aria-pressed=true]{background:#f0faf7;border-color:#1c8576;box-shadow:inset 0 0 0 1px #1c8576}
+#methods b,#methods small{display:block}
+#methods span{font-size:17px;display:block;font-weight:600;margin:3px 0;color:var(--teal)}
+#tools{border-top:1px solid var(--line);padding:15px 0 8px}
+#tools label{font-size:14px}
+input{accent-color:var(--teal)}
+article{border-top:1px solid var(--line);padding:14px 0}
+article:last-child{padding-bottom:0}
+.pill{display:inline-block;padding:3px 7px;background:#ebf0f0;color:var(--muted)}
+.g1{background:#e8effc;color:#2b518c}
+article .row{gap:7px}
+article .ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0;font-size:13px}
+.ranks span{background:var(--pale);text-align:center;padding:5px 3px;color:var(--muted);border-radius:6px}
+.ranks .inside{background:#e2f2ef;color:#075c53;font-weight:600}
+article summary{font-size:14px;margin-top:5px}
+pre{white-space:pre-wrap;font:inherit;background:var(--pale);padding:14px;border-radius:8px;margin:8px 0}
+mark{background:#ffedaa;color:inherit}
+#list{margin-top:10px}
+@media(max-width:840px){
+ #map{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #totals>*{padding:9px}
+ #methods{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #question{order:-1;flex-basis:100%}
+}
+@media(max-width:600px){
+ header,main,footer{width:calc(100% - 20px)}
+ header{gap:8px;padding:12px 2px}
+ section{padding:15px 12px}
+ h1{font-size:21px}h2{font-size:17px}
+ #totals{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #totals>*,#totals .head,#totals .lab{padding:8px 3px;font-size:12px;line-height:1.5}
+ #totals small{font-size:11px}
+ #totals .head{text-align:center}
+ #totals>*:not(.lab){text-align:center;align-content:center}
+ .bar{height:4px}
+ #map{gap:4px}#map button{padding:6px 1px}
+ #map i{font-size:10px}#map button span{gap:1px}
+ .explain{grid-template-columns:1fr}
+ #methods button{padding:7px}#methods span{font-size:15px}
+ article .ranks{font-size:12px;gap:3px}
+ .tabs{width:100%;flex-wrap:nowrap}
+ .tabs button{flex:auto;padding:6px 3px}
+ .row,.split{gap:8px}
+}
+#flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:16px 0 10px}
+#flow>div{border:1px solid var(--line);padding:10px 14px;border-radius:9px}
+#flow strong{display:block;font-size:24px;line-height:1.5}
+#flow strong small{font-weight:400;font-size:14px}
+#flow .bar{height:9px;display:flex}
+#flow i{background:#087464}
+#flow .bar i+ i{background:#597bb8}
+#cases button{font-size:13px;margin:10px 7px 0 0}
+#cases button:hover{background:var(--tint)}
+@media(max-width:650px){#flow{grid-template-columns:repeat(2,minmax(0,1fr))}#flow>div{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+ <b>MedLens　/　检索实验室</b>
+ <nav><a href="../../../docs/09-retrieval-evaluation.md">评测笔记</a><a href="../pilot_v2/reviewed.html">查看标签与原文 ↗</a></nav>
+</header>
+<main>
+<noscript>请在浏览器中启用 JavaScript 查看此离线页面。</noscript>
+<section>
+ <div class="split">
+  <div><div class="letter">01　/　20 题开发集 · Pilot v2</div><h1>四种方案，谁把证据排得更靠前？</h1></div>
+  <div class="tabs" id="cutoffs" role="group" aria-label="选择前 K 条"></div>
+ </div>
+ <p class="muted">每路最多召回 10 条，RRF 融合后取前 10 条，Rerank 对它们重新排序。切换 K 只改变评测截点。</p>
+ <div id="totals" aria-live="polite"></div>
+ <p class="muted">每行浅绿底表示最高值，允许并列。前四项逐题等权平均。末两项统计命中的已标注证据条数，同题同块只计一次。</p>
+ <div id="readout"></div>
+ <details id="learn"><summary>指标怎么读？</summary>
+  <div class="explain">
+   <p><b>Hit@K　能否找到一条？</b><br>前 K 条至少有一条 2 分证据就算该题命中。20 题中一题对应 5 个百分点。</p>
+   <p><b>Recall@K　能找全几成？</b><br>每题命中的 2 分条数除以这题所有已标注的 2 分条数，再取平均。</p>
+   <p><b>MRR@K　第一条在哪里？</b><br>取前 K 条中首个 2 分名次的倒数。首条排第 2 得 0.5，未命中得 0。</p>
+   <p><b>nDCG@K　整体排序怎样？</b><br>0、1、2 分均按原值计分，除以 log₂(名次 + 1) 后求和，再除以该题理想排序的前 K 条得分。</p>
+  </div>
+ </details>
+</section>
+<section>
+ <div class="letter">02　/　证据去向</div>
+ <h2>直接证据在哪一步丢失？</h2>
+ <p class="muted">按问题与片段配对计数。绿色为中文，蓝色为英文。前三项固定，最后一列随 K 切换。</p>
+ <div id="flow"></div>
+ <p id="loss"></p>
+ <p id="timing" class="muted"></p>
+ <div id="cases"></div>
+</section>
+<section>
+ <div class="letter">03　/　逐题复盘</div>
+ <h2>哪道题被重排改变了？</h2>
+ <p class="muted">每题的四格依次对应 BM25、Dense、RRF、RRF + Rerank。数字为前 K 条中首个 2 分名次，深绿色表示首位命中，短横线表示未命中。点击题号切换。</p>
+ <div id="map" role="group" aria-label="各题首次命中名次"></div>
+ <div class="row">
+  <button id="prev">上一题</button><select id="question" aria-label="选择问题"></select><button id="next">下一题</button>
+ </div>
+ <div id="topic" aria-live="polite"></div>
+ <details id="plans"><summary>查看两路实际查询和过滤条件</summary><div id="plan"></div></details>
+ <p class="muted">点击下方方案卡片，按对应的排名查看候选与遗漏。</p>
+ <div id="methods" role="group" aria-label="查看检索方案"></div>
+ <div class="split" id="tools">
+  <div class="row">
+   <select id="scope" aria-label="查看候选范围">
+    <option value="top">前 K 条结果</option>
+    <option value="missing">遗漏的 2 分证据</option>
+    <option value="direct">全部 2 分证据</option>
+   </select>
+   <label><input id="english" type="checkbox"> 只看英文</label>
+  </div>
+  <b id="count" aria-live="polite"></b>
+ </div>
+ <p class="muted">排名条显示每路前 10 名，绿色表示在当前 K 内，短横线表示未入该路榜单。原始分值只在各自方案内比较。相关性标签独立于检索得分。</p>
+ <div id="list"></div>
+</section>
+</main>
+<footer>仅供检索开发复盘　·　AI 复核标签，可能仍有漏标　·　不评价回答生成质量或临床有效性</footer>
+<script>
+"use strict";
+const data=__RANK_DATA__;
+const $=id=>document.getElementById(id);
+const names={bm25:"BM25",dense:"Dense",rrf:"RRF",rerank:"RRF + Rerank"};
+const short={...names,rerank:"重排"};
+const {queries,methods}=data;
+const digits=n=>n.toFixed(4), pct=n=>(n*100).toFixed(2)+"%";
+const sum=xs=>xs.reduce((a,b)=>a+b,0);
+const direct=q=>Object.keys(q.docs).filter(id=>q.docs[id].grade===2);
+const all=sum(queries.map(q=>direct(q).length));
+const eng=sum(queries.map(q=>direct(q).filter(id=>q.docs[id].language==="en").length));
+let k=5,method="rerank",index=queries.findIndex(q=>q.id===location.hash.slice(1));
+if(index<0) index=Math.max(0,queries.findIndex(q=>q.metrics[k].rrf.mrr!==q.metrics[k].rerank.mrr));
+function el(tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!=null) node.textContent=text;
+ if(cls) node.className=cls;
+ return node;
+}
+function btn(label,active,action){
+ const b=el("button",label);
+ b.setAttribute("aria-pressed",String(active)); b.onclick=action; return b;
+}
+function drawFlow(){
+ const d=data.diagnostic, lost=d.by_stage.outside_routes, end=data.summary[k].rerank;
+ const routes=all-lost.all, flow=$("flow");
+ flow.replaceChildren();
+ for(const [lab,n,en] of [["已标直接证据",all,eng],["两路前 10 并集",routes,eng-lost.en],["RRF 前 10",data.summary[10].rrf.found,data.summary[10].rrf.en],["重排前 "+k,end.found,end.en]]){
+   const box=el("div"), count=el("strong",n), line=el("div",null,"bar");
+   count.append(el("small"," / "+all));
+   for(const v of [n-en,en]){const span=el("i");span.style.width=pct(v/all);line.append(span)}
+   box.append(el("small",lab),count,line,el("small","中文 "+(n-en)+"　英文 "+en));flow.append(box)
+ }
+ const absent=queries.filter(q=>!q.metrics[10].bm25.hit&&!q.metrics[10].dense.hit);
+ $("loss").textContent="两路都没找到的 "+lost.all+" 条直接证据中，"+lost.en+" 条为英文。"+absent.map(q=>q.id).join("、")+" 在召回阶段就缺少可独立作答的证据。";
+ const t=d.median_ms_after_first;
+ $("timing").textContent="本机 CPU 单题中位耗时　双路合计 "+t.routes.toFixed(1)+" ms　·　融合 "+t.fusion.toFixed(2)+" ms　·　重排 "+(t.rerank/1000).toFixed(2)+" s。去掉第一题，不含查询解析。";
+}
+function drawSummary(){
+ drawFlow();
+ const s=data.summary[k], g=$("totals");
+ g.replaceChildren(el("b","指标 @"+k,"head lab"));
+ for(const m of methods) g.append(el("b",names[m],"head"));
+ const metrics=[
+ ["hit","Hit","题目命中率",pct,1],["recall","Recall","证据召回率",pct,1],
+ ["mrr","MRR","名次倒数",digits,1],["ndcg","nDCG","分级排序",digits,1],
+ ["found","全部 2 分","共 "+all+" 条",String,all],["en","英文 2 分","共 "+eng+" 条",String,eng]
+ ];
+ for(const [key,name,note,format,total] of metrics){
+  const lab=el("div",name,"lab");lab.append(el("small",note));g.append(lab);
+  const best=Math.max(...methods.map(m=>s[m][key]));
+  for(const m of methods){
+   const v=s[m][key], cell=el("div",format(v),Math.abs(v-best)<1e-10?"best":"");
+   cell.title=names[m]+" · "+name+"@"+k+"　"+format(v);
+   if(key==="hit")cell.title+="　"+Math.round(queries.length*v)+" / "+queries.length+" 题";
+   const bar=el("div",null,"bar"),fill=el("i");fill.style.width=pct(v/(total||1));bar.append(fill);cell.append(bar);g.append(cell);
+  }
+ }
+ const moves=queries.map(q=>q.metrics[k].rerank.mrr-q.metrics[k].rrf.mrr);
+ const up=moves.filter(x=>x>0).length,down=moves.filter(x=>x<0).length;
+ $("readout").textContent="Top "+k+" 内，与 RRF 相比，重排后首条直接证据改善 "+up+" 题，退步 "+down+" 题，"+(queries.length-up-down)+" 题不变。"+(k===10?"重排使用同一组 10 条以内的候选，因而两者的 Hit 和 Recall 相同。":"从未命中变为命中也计作改善，反向变化计作退步。");
+}
+function rank(q,m,id){return q.runs[m].findIndex(r=>r.id===id)+1}
+function first(q,m){return q.runs[m].slice(0,k).findIndex(r=>q.docs[r.id].grade===2)+1}
+function choose(i){index=i;drawTopic()}
+function drawTopic(){
+ const q=queries[index];
+ $("question").value=index;$("prev").disabled=index===0;$("next").disabled=index===queries.length-1;
+ $("map").replaceChildren(...queries.map((row,i)=>{
+  const b=btn("",index===i,()=>choose(i)),cells=el("span"),parts=[];
+  for(const m of methods){
+   const pos=first(row,m),tag=el("i",pos||"–",pos===1?"first":pos?"hit":"");
+   tag.title=short[m]+" "+(pos?"第 "+pos+" 名":"未命中");
+   cells.append(tag);parts.push(tag.title);
+  }
+  b.title=row.id+"　"+row.text+"　"+parts.join("，");b.setAttribute("aria-label",b.title);
+  b.append(el("small",row.id),cells);return b;
+ }));
+ $("topic").replaceChildren(el("h2",q.id+"　"+q.text));
+ $("plan").replaceChildren(el("p","BM25　"+q.sparse),el("p","Dense　"+q.dense),
+    el("p","过滤条件　"+(Object.entries(q.filters).map(([a,b])=>a+" = "+b).join("，")||"无")));
+ drawMethods();
+}
+function drawMethods(){
+ const q=queries[index];
+ $("methods").replaceChildren(...methods.map(m=>{
+  const b=btn("",m===method,()=>{method=m;drawMethods()}),v=q.metrics[k][m],r=first(q,m);
+  b.append(el("b",names[m]),el("span",r?"首条第 "+r+" 名":"未命中"),
+   el("small","直接 "+v.found+" / "+direct(q).length+" · 英文 "+v.en+" 条"),el("small","nDCG　"+digits(v.ndcg)));
+  return b;
+ }));
+ drawDocs();
+}
+function evidence(q,id){
+ const d=q.docs[id],pos=rank(q,method,id),inside=pos>0&&pos<=k;
+ const card=el("article"),head=el("div",null,"row");
+ head.append(el("b",pos?"第 "+pos+" 名"+(inside?"":" · 截点外"):"未入榜"),
+  el("span",["0 分 · 无支持","1 分 · 部分支持","2 分 · 直接支持"][d.grade],"pill g"+d.grade),
+  el("small",d.language==="en"?"英文":"中文"),el("h3",d.title||id));
+ card.append(head,el("p",[d.source,id].filter(Boolean).join("　·　"),"muted"));
+ const ranks=el("div",null,"ranks");
+ for(const m of methods){
+  const n=rank(q,m,id);
+  ranks.append(el("span",short[m]+"　"+(n||"–"),n&&n<=k?"inside":""));
+ }
+ card.append(ranks,el("p",d.reason));
+ const t=el("details"),body=el("pre"),p=d.quote?d.text.indexOf(d.quote):-1;
+ if(p>=0)body.append(d.text.slice(0,p),el("mark",d.quote),d.text.slice(p+d.quote.length));
+ else body.textContent=d.text;
+ t.append(el("summary","展开原文与各路得分"));
+ if(d.quote&&p<0)t.append(el("p",d.quote,"tip"));
+ const scores=methods.map(m=>[m,q.runs[m].find(x=>x.id===id)]).filter(([,v])=>v)
+  .map(([m,v])=>short[m]+" "+v.score.toFixed(5));
+ if(scores.length)t.append(el("p",scores.join("　·　"),"muted"));
+ t.append(body);card.append(t);return card;
+}
+function drawDocs(){
+ const q=queries[index],mode=$("scope").value,top=q.runs[method].slice(0,k).map(r=>r.id);
+ const relevant=direct(q).sort((a,b)=>(rank(q,method,a)||99)-(rank(q,method,b)||99));
+ let ids=mode==="top"?top:mode==="missing"?relevant.filter(id=>!top.includes(id)):relevant;
+ if($("english").checked)ids=ids.filter(id=>q.docs[id].language==="en");
+ $("count").textContent=names[method]+" · Top "+k+"　"+ids.length+" 条";
+ $("list").replaceChildren(...ids.map(id=>evidence(q,id)));
+ if(!ids.length)$("list").append(el("p","当前筛选条件下没有符合的证据。","tip"));
+}
+function setK(n){
+ k=n;
+ $("cutoffs").replaceChildren(...[1,3,5,10].map(c=>btn("Top "+c,c===k,()=>setK(c))));
+ drawSummary();drawTopic();
+}
+queries.forEach((q,i)=>$("question").add(new Option(q.id+"　"+q.text,i)));
+$("question").onchange=e=>choose(Number(e.target.value));
+$("prev").onclick=()=>choose(index-1);
+$("next").onclick=()=>choose(index+1);
+$("scope").onchange=$("english").onchange=drawDocs;
+window.addEventListener("hashchange",()=>{const i=queries.findIndex(q=>q.id===location.hash.slice(1));if(i>=0)choose(i)});
+for(const [id,label,scope,en] of [["P05","顺序改善","direct",false],["P08","部分得分","top",false],["P11","融合损失","direct",true],["P12","重排退步","direct",false],["P16","英文遗漏","missing",true]]){
+ const button=el("button",id+" · "+label);
+ button.onclick=()=>{
+   $("scope").value=scope;$("english").checked=en;
+   index=queries.findIndex(q=>q.id===id);method="rerank";setK(5);
+   $("topic").scrollIntoView({block:"start"});
+ };
+ $("cases").append(button);
+}
+$("cases").prepend(el("small","跳到 Top 5 示例　"));
+setK(k);
+</script>
+</body>
+</html>

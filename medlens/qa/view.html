@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>MedLens · 问答与证据溯源</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163435;--accent:#006554;--tint:#e1f4eb;--dim:#506b6d;--line:#d3e3de;--pale:#f2f7f5;--orange:#8b431a;--cream:#fff2de}
+body{margin:0;background:var(--pale);color:var(--ink);font:15px/1.72 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+header,main,footer{width:min(1150px,95%);margin:auto}
+header,footer{padding:18px 5px}
+header strong{font-size:19px}
+.row,.bar,header,nav{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.bar,header{justify-content:space-between}
+nav{gap:16px}
+a{color:var(--accent);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+a,button,summary,select{touch-action:manipulation}
+button,select,summary{cursor:pointer}
+button,select{background:white;border:1px solid #b6cec6;max-width:100%;min-width:0;border-radius:8px;font:inherit;color:var(--ink);padding:5px 11px}
+button:hover,select:hover{border-color:var(--accent)}
+button:disabled{cursor:default;color:#718583;border-color:var(--line)}
+button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+:focus-visible{outline:3px solid #2bac83;outline-offset:3px}
+h1,h2,h3,p,pre,blockquote{margin:0}
+h1,h2,h3{line-height:1.48}
+h1{font-size:25px;margin:13px 0 11px}
+h2{font-size:19px}
+h3{font-size:16px}
+small,.sub,nav,footer,.step{color:var(--dim);font-size:13px}
+.step{color:var(--accent);letter-spacing:1px;font-weight:700}
+.panel{padding:22px;background:white;border:1px solid var(--line);border-radius:16px;min-width:0;scroll-margin-top:12px}
+#start{padding-bottom:16px;margin-bottom:14px}
+#question{flex:1;text-overflow:ellipsis;font-size:14px}
+#pick{display:flex;align-items:center;gap:8px;flex:1;min-width:0;max-width:100%}
+#count{font-weight:bold;white-space:nowrap}
+#questions{gap:6px}
+#questions button{font-size:13px;padding:4px 12px}
+.pill{background:var(--tint);color:var(--accent);display:inline-block;border-radius:6px;padding:2px 9px;font-size:13px;font-weight:600}
+.warn{color:var(--orange);background:var(--cream)}
+#mainGrid{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:14px;align-items:start}
+#answerPane{border-top:3px solid var(--accent)}
+#answerPane .bar{gap:10px}
+#answer{font-size:17px;line-height:1.95}
+.statement{margin:13px 0;white-space:pre-wrap}
+.cite{font-size:13px;line-height:1.6;font-weight:bold;color:var(--accent);background:var(--tint);border-color:transparent;padding:1px 7px;margin:0 0 0 4px;white-space:nowrap}
+#gap,.tip{padding:12px 14px;margin-top:12px;font-size:14px;border-radius:8px}
+#gap:empty,#review:empty,#links:empty{display:none}
+#review,.tip{background:var(--pale);margin-top:15px}
+#review{padding:14px;border-radius:10px;white-space:pre-wrap}
+#review h3{margin-bottom:4px}
+#model{padding-top:12px;border-top:1px solid var(--line);margin-top:15px}
+#evidence .bar{margin-bottom:9px}
+#refs{margin:8px 0 12px;gap:6px}
+#refs button{font-size:14px;padding:4px 10px}
+#links,#refMeta{gap:12px;margin:8px 0}
+#where{margin-top:4px}
+#proof{border-block:1px solid var(--line);padding:10px 0;margin:12px 0}
+#proof button{border:0;display:block;text-align:left;padding:6px 9px;line-height:1.6;width:100%;font-size:14px;white-space:pre-wrap}
+#proof button[aria-pressed=true]{background:#fff4d9;color:#5b3c0b}
+#proof button+button{margin-top:5px}
+#proof button span{display:block;font-size:12px;font-weight:600;margin-bottom:2px}
+#fullText{font-size:14px;line-height:1.8;background:var(--pale);border-radius:7px;max-height:330px;overflow:auto;white-space:pre-wrap;padding:14px;margin-top:9px;overscroll-behavior:contain}
+mark{background:#ffe08e;color:#473209;box-decoration-break:clone}
+#back{padding:4px 8px;color:var(--accent);font-size:13px}
+details{margin-top:14px}
+summary{color:var(--accent);font-weight:600}
+details.panel[open]>summary{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+summary .sub{font-weight:400;margin-left:9px;letter-spacing:0}
+#routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:13px 0}
+.channel{padding:10px 14px;border-radius:9px;background:var(--pale)}
+.channel small{display:block;color:var(--accent);font-weight:bold}
+#matrix{overflow:auto;font-size:13px}
+table{border-collapse:collapse;width:100%;min-width:735px;text-align:center}
+thead{color:var(--dim)}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line)}
+td:nth-child(2),th:nth-child(2){text-align:left;width:34%}
+td small{display:block}
+tr.used{background:#f2faf6}
+td button{padding:3px 9px;font-size:13px;color:var(--accent);font-weight:600}
+pre{font:14px/1.75 ui-monospace,Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;max-height:430px;overflow:auto;background:var(--pale);padding:14px;margin:8px 0;border-radius:8px;word-break:break-word}
+#request h3{margin-top:13px}
+#request .row button{font-size:13px}
+#limits{margin-top:12px;line-height:1.7}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px}
+@media(max-width:830px){
+ #mainGrid{grid-template-columns:1fr}
+ #pick{flex-basis:100%}
+ .panel{padding:17px}
+ h1{font-size:22px}
+}
+@media(max-width:560px){
+ body{font-size:14px}
+ header,footer{padding:12px 3px}
+ header strong{font-size:17px}
+ .panel{padding:14px 12px;border-radius:12px}
+ #pick{flex-wrap:wrap}
+ #question{flex-basis:100%;width:100%}
+ #prev{margin-left:auto}
+ #questions button{font-size:12px;padding:4px 9px}
+ #routes{grid-template-columns:1fr}
+ #answer{font-size:16px}
+ h1{font-size:20px}
+ h2{font-size:17px}
+ h3{font-size:15px}
+ #fullText,pre{padding:10px}
+ summary .sub{display:block;margin:2px 0 0 17px}
+ nav{gap:12px}
+}
+</style>
+</head>
+<body>
+<header><strong>MedLens　/　问答与证据溯源</strong>
+<nav><a href="../../../docs/14-basic-rag.md">学习笔记</a><a href="answers.json">问答数据</a><a href="#pipeline">查看检索过程</a></nav></header>
+<main>
+<noscript>请启用 JavaScript 查看本地问答记录。</noscript>
+<section class="panel" id="start">
+ <div class="bar">
+  <label class="step" for="question">01　/　选择问题</label>
+  <div id="pick"><select id="question"></select><span class="sub" id="count"></span><button type="button" id="prev">上一题</button><button type="button" id="next">下一题</button></div>
+ </div>
+ <h1 id="title"></h1>
+ <div class="bar"><div class="row" id="questions" role="group" aria-label="按题号选择"></div><span id="contextSize" class="sub"></span></div>
+</section>
+<div id="mainGrid">
+ <section id="answerPane" class="panel" tabindex="-1">
+  <div class="bar"><h2>回答</h2><span class="pill" id="state"></span></div>
+  <div id="answer"></div>
+  <div id="gapBlock" hidden><p class="warn" id="abstain"></p>
+  <details><summary>模型原始缺口说明 · 未作引文校验</summary><p class="warn" id="gap"></p></details></div>
+  <div id="model" class="sub"></div>
+  <p id="checks" class="tip"></p>
+  <div id="review"></div>
+  <details id="initial"><summary>对比首轮试答 · 相同的输入原文</summary><div id="earlier" class="tip"></div></details>
+  <p id="limits" class="sub">逐字校验只能确认摘录在对应片段中出现。核对结论时，还要检查原文是否覆盖整句话的对象、条件和限定范围。</p>
+ </section>
+ <section id="evidence" class="panel" tabindex="-1" aria-label="原始证据">
+  <div class="bar"><h2>原文核对</h2><button type="button" id="back">回到回答 ↑</button></div>
+  <p class="sub">点回答里的引用编号可定位摘录。下方可以查看已提交的每段原文。</p>
+  <div class="row" id="refs" role="group" aria-label="切换证据"></div>
+  <div id="reader" aria-live="polite"></div>
+ </section>
+</div>
+<section id="pipeline">
+ <details class="panel" id="retrieval">
+  <summary>02　/　从四路查询到重排结果 <span class="sub">对照初始名次、融合排名与实际入选片段</span></summary>
+  <div id="scope" class="sub"></div>
+  <div id="routes"></div>
+  <div class="sub">四路各取前 10，按片段 ID 合并。RRF 常数为 60，取前 10 后用中文原问重排。表中各通道显示名次，横线表示未进入该路前十。带编号的片段才进入本次上下文。</div>
+  <details id="outside" hidden><summary id="outsideTitle"></summary><div id="otherBody"></div></details>
+  <div id="matrix" tabindex="0" role="region" aria-label="重排结果，窄屏可横向滚动">
+   <table><thead><tr><th>重排</th><th>原始片段</th><th>中 BM25</th><th>中 Dense</th><th>英 BM25</th><th>英 Dense</th><th>RRF</th><th>重排分</th><th>入选</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+ </details>
+ <details class="panel" id="request">
+  <summary>03　/　模型收到的内容 <span class="sub">系统指令与实际提交的用户消息</span></summary>
+  <h3>系统指令</h3>
+  <pre id="system" tabindex="0"></pre>
+  <div class="bar"><h3>用户消息</h3><div class="row"><button type="button" id="raw">发送原文</button><button type="button" id="pretty">展开 JSON</button></div></div>
+  <pre id="prompt" tabindex="0"></pre>
+  <p class="sub">原文视图保留提交时的字符串。展开 JSON 仅调整屏幕显示，便于查看用户问题和完整证据。</p>
+ </details>
+</section>
+</main>
+<footer><span>离线样例 · 供检索与引用学习，不用于诊断或治疗。</span><a href="#start">回到问题 ↑</a></footer>
+<script>
+"use strict";
+const data=__QA_DATA__;
+const $=id=>document.getElementById(id);
+const el=(name,text,cls)=>{
+ const node=document.createElement(name);
+ if(text!=null)node.textContent=text;
+ if(cls)node.className=cls;
+ return node;
+};
+const btn=(text,handler,cls)=>{
+ const b=el("button",text,cls);b.type="button";b.addEventListener("click",handler);return b;
+};
+const activate=(button,active)=>button.setAttribute("aria-pressed",String(active));
+const routes={zh_bm25:"中文 BM25",zh_dense:"中文 Dense",en_bm25:"英文 BM25",en_dense:"英文 Dense"};
+const states={answered:"已作答",partial:"部分有据",insufficient:"证据不足"};
+const records=data.examples;
+let index=0,q,refs=[],current="",lastButton=null,pretty=false;
+function move(target){
+ target.focus({preventScroll:true});
+ target.scrollIntoView({block:"nearest"});
+}
+function addLink(parent,href,label,local){
+ if(typeof href!=="string"||!href||href.trim()!==href||/[\x00-\x1f\\]/.test(href))return;
+ try{
+  const url=new URL(href,location.href);
+  if(local){
+   if(!/^(?:\.\.\/|\.\/|[a-zA-Z0-9_])/u.test(href)||/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(href)||url.protocol!==location.protocol||url.host!==location.host)return;
+  }else if(!/^https?:\/\//i.test(href)||!["http:","https:"].includes(url.protocol)||url.username||url.password)return;
+  const a=el("a",label);a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";parent.append(a);
+ }catch{return}
+}
+function showSource(ref,pointer=null,jump=false){
+ const source=q.sources.find(s=>s.ref===ref),box=$("reader");
+ current=source?ref:"";
+ for(const b of $("refs").children)activate(b,b.dataset.ref===current);
+ box.replaceChildren();
+ if(!source){box.append(el("p","本题没有送入模型的候选片段。","tip"));return}
+ const cited=refs.filter(t=>t.ref===ref);
+ const selected=pointer||cited[0];
+ for(const c of refs)activate(c.button,c===selected);
+ const h=el("h3","["+ref+"] "+(source.title||source.id));
+ const note=el("p",[source.collection,source.source,source.locator].filter(Boolean).join(" · "),"sub");note.id="where";
+ const meta=el("div",null,"row");meta.id="refMeta";
+ meta.append(el("span","RRF 第 "+source.rrf_rank+" → 重排第 "+source.rank,"pill"),el("small",source.id));
+ const links=el("nav");links.id="links";
+ addLink(links,source.local_href,"本地原件 ↗",true);
+ addLink(links,source.url,"来源网页 ↗",false);
+ const proof=el("div");proof.id="proof";
+ proof.append(el("p",cited.length?"点击摘录切换原文中的高亮位置":"本段在上下文中，回答未引用。","sub"));
+ for(const c of cited){
+  const b=btn("",()=>{
+   showSource(ref,c);
+   const active=$("proof").querySelector("button[aria-pressed=true]");
+   if(active)move(active);
+  });
+  b.append(el("span","第 "+c.no+" 句 · "+(c.ok?"摘录已匹配原文":"未能在原文逐字定位")),el("span",c.quote));
+  b.lastChild.style.fontWeight="400";b.lastChild.style.fontSize="14px";
+  activate(b,c===selected);proof.append(b);
+ }
+ const body=el("div");body.id="fullText";body.tabIndex=0;
+ const at=selected&&selected.ok?source.text.indexOf(selected.quote):-1;
+ if(at<0)body.textContent=source.text;
+ else body.append(document.createTextNode(source.text.slice(0,at)),el("mark",selected.quote),document.createTextNode(source.text.slice(at+selected.quote.length)));
+ box.append(h,note,meta,links,proof,el("small","完整片段"),body);
+ if(jump){
+  $("evidence").focus({preventScroll:true});
+  $("evidence").scrollIntoView({block:window.innerWidth<=830?"start":"nearest"});
+ }
+ const mark=body.querySelector("mark");
+ if(mark){
+  const offset=mark.getBoundingClientRect().top-body.getBoundingClientRect().top;
+  body.scrollTop=Math.max(0,offset-body.clientHeight*.28);
+ }
+}
+function answer(){
+ refs=[];lastButton=null;
+ const status=$("state");status.textContent=states[q.status]||q.status;
+ status.className="pill"+(q.status==="answered"?"":" warn");
+ const area=$("answer");area.replaceChildren();
+ q.claims.forEach((claim,i)=>{
+  const line=el("p",claim.text,"statement");
+  for(const tag of claim.citations){
+   const source=q.sources.find(s=>s.ref===tag.ref),ok=Boolean(source&&tag.quote&&source.text.includes(tag.quote));
+   const c={ref:tag.ref,quote:tag.quote,ok,no:i+1};
+   const b=btn("["+tag.ref+"]",()=>{lastButton=b;showSource(tag.ref,c,true)},"cite");
+   b.disabled=!source;b.dataset.ref=tag.ref;
+   b.title=tag.quote;b.setAttribute("aria-label","第 "+c.no+" 句，查看 "+tag.ref+" 对应原文");
+   c.button=b;refs.push(c);line.append(b);
+  }
+  area.append(line);
+ });
+ $("gapBlock").hidden=!q.gap;
+ $("abstain").textContent=q.status==="insufficient"?"本次提交的资料无法直接回答这个问题。":"部分问点仍缺少直接证据。";
+ $("gap").textContent=q.gap||"";
+ $("initial").hidden=!q.first;
+ $("initial").open=false;
+ $("gapBlock").querySelector("details").open=false;
+ const earlier=$("earlier");earlier.replaceChildren();
+ if(q.first){
+   earlier.append(el("strong","首轮模型标记为“"+states[q.first.status]+"” · 仅供复盘"));
+   for(const c of q.first.claims){
+     earlier.append(el("p",c.text,"statement"));
+     for(const t of c.citations) earlier.append(el("p","["+t.ref+"] "+t.quote,"sub"));
+   }
+   if(q.first.gap) earlier.append(el("p",q.first.gap));
+   earlier.append(el("p","两次试答的用户消息完全相同。第二次加强了对核心问点、摘录完整度和缺口说明的要求。","statement"));
+   const d=el("details");d.append(el("summary","查看首轮系统指令"),el("pre",data.first_system));earlier.append(d);
+ }
+ const info=[q.model||data.model];
+ if(q.usage?.prompt_tokens!=null)info.push("输入 "+q.usage.prompt_tokens+" Token");
+ if(q.usage?.completion_tokens!=null)info.push("输出 "+q.usage.completion_tokens+" Token");
+ $("model").textContent=info.join(" · ");
+ $("checks").textContent=refs.length?
+  "逐字定位成功 "+refs.filter(c=>c.ok).length+" / "+refs.length+" 处，涉及 "+new Set(refs.map(c=>c.ref)).size+" 段原文。点 [S编号] 核对对应句子。":
+  "本题没有带引用的结论，可检查输入材料是否缺少必要证据。";
+ const review=$("review");review.replaceChildren();
+ if(q.review)review.append(el("h3","结论支持情况 · 复盘"),el("p",q.review));
+ $("refs").replaceChildren(...q.sources.map(s=>{
+  const b=btn(s.ref,()=>showSource(s.ref));b.dataset.ref=s.ref;
+  b.title=s.title||s.id;
+  b.setAttribute("aria-label",s.ref+" "+b.title);return b;
+ }));
+ showSource(refs.find(c=>c.ok)?.ref||q.sources[0]?.ref);
+}
+function showPrompt(){
+ $("system").textContent=data.system||"";
+ $("prompt").textContent=q.prompt||"";
+ if(pretty&&q.prompt){
+  try{$("prompt").textContent=JSON.stringify(JSON.parse(q.prompt),null,2)}catch{pretty=false}
+ }
+ activate($("pretty"),pretty);activate($("raw"),!pretty);
+}
+function pipeline(){
+ const filters=Object.entries(q.filters||{}).map(([k,v])=>k+" = "+v).join("，");
+ const mode=({structured:"结构化查询",fallback:"原问回退",original:"原问"})[q.mode]||q.mode;
+ $("scope").textContent=[mode,filters?"过滤条件　"+filters:"不限来源"].join(" · ");
+ $("routes").replaceChildren(...Object.entries(routes).map(([k,title])=>{
+  const card=el("div",null,"channel");card.append(el("small",title),el("p",q.queries[k]||"—"));return card;
+ }));
+ $("outside").hidden=true;$("outside").open=false;
+ $("rows").replaceChildren(...q.ranking.map(r=>{
+  const tr=el("tr",null,r.ref?"used":"");
+  const title=el("td",r.title||r.id);title.append(el("small",r.source+" · "+r.id));
+  tr.append(el("td",r.rank),title,...Object.keys(routes).map(k=>el("td",r.ranks?.[k]??"—")),el("td",r.rrf_rank),
+   el("td",Number.isFinite(r.score)?r.score.toFixed(4):"—"));
+  const use=el("td");
+  if(r.ref)use.append(btn(r.ref,()=>{lastButton=null;showSource(r.ref,null,true)}));
+  else if(r.excluded)use.append(btn("未提交",()=>{
+    const detail=$("outside"),s=r.excluded,links=el("nav",null,"row");
+    $("outsideTitle").textContent="重排第 "+r.rank+" 名 · 仅供复盘，模型未收到这段原文";
+    addLink(links,s.local_href,"本地原件 ↗",true);addLink(links,s.url,"来源网页 ↗",false);
+    $("otherBody").replaceChildren(el("h3",s.title),el("p",s.source+" · "+s.locator,"sub"),links,el("pre",s.text));
+    detail.hidden=false;detail.open=true;move($("outsideTitle"));
+  }));
+  else use.textContent="—";
+  tr.append(use);return tr;
+ }));
+ showPrompt();
+}
+function render(i){
+ q=records[i];index=i;
+ $("prev").disabled=index===0;$("next").disabled=index+1>=records.length;
+ $("question").value=q.id;$("title").textContent=q.question;
+ $("count").textContent=(index+1)+" / "+records.length;
+ $("contextSize").textContent="候选 "+q.ranking.length+" 段　·　提交 "+q.sources.length+" 段　·　上下文 "+q.context_chars+" 字符";
+ for(const b of $("questions").children)activate(b,b.textContent===q.id);
+ answer();pipeline();
+}
+function choose(i){
+ if(i<0||i>=records.length)return;
+ render(i);
+ if(location.hash!=="#"+q.id)location.hash=q.id;
+}
+function follow(){
+ const i=records.findIndex(r=>"#"+r.id===location.hash);
+ if(i>=0&&i!==index)render(i);
+ if(location.hash==="#pipeline")$("retrieval").open=true;
+}
+$("back").onclick=()=>move(lastButton||$("answerPane"));
+$("raw").onclick=()=>{pretty=false;showPrompt()};
+$("pretty").onclick=()=>{pretty=true;showPrompt()};
+$("prev").onclick=()=>choose(index-1);
+$("next").onclick=()=>choose(index+1);
+$("question").onchange=e=>choose(records.findIndex(r=>r.id===e.target.value));
+records.forEach((r,i)=>{
+ $("question").add(new Option(r.id+"　"+r.question,r.id));$("questions").append(btn(r.id,()=>choose(i)));
+});
+if(records.length){render(0);follow()}else $("title").textContent="没有可供查看的问答记录。";
+window.addEventListener("hashchange",follow);
+</script>
+</body>
+</html>

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MedLens · 向量存储实验室</title>
+<style>
+:root{--ink:#112f35;--text:#34535a;--muted:#547176;--line:#d9e4e2;--teal:#006e63;--pale:#e3f4ed;--bg:#f4f7f6;--mono:Consolas,'Cascadia Code',monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.58 'Segoe UI','Microsoft YaHei',sans-serif;background:var(--bg)}
+main,header>div{width:min(1280px,94%);margin:auto}
+header{background:#12363c;color:white}
+header>div,.flex,.top,.spread,nav,.tabs,.stats{display:flex;align-items:center;gap:12px}
+header>div,.spread,.top{justify-content:space-between}
+header>div{padding:14px 0}
+.brand{font-weight:680;letter-spacing:.2px;font-size:20px}
+.brand i{display:inline-grid;place-items:center;width:29px;height:29px;border-radius:8px;background:#84dfc9;color:#12363c;font:700 24px/1 Arial;font-style:normal}
+.brand small{font-size:13px;font-weight:400;border-left:1px solid #527478;padding-left:14px;color:#c6d9d9}
+a{color:var(--teal);text-decoration:none;font-weight:600}
+a:hover{text-decoration:underline}
+nav a{color:#e3f1ed;font-size:13px;font-weight:400}
+.top{padding:24px 0 20px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1{font-size:27px;letter-spacing:-.6px}
+h2{font-size:17px}
+h3{font-size:15px}
+p,small,.muted,footer{color:var(--muted)}
+.stats{gap:0}
+.stats div{padding:0 21px;border-left:1px solid #cddcd8}
+.stats div:last-child{padding-right:4px}
+.stats b{font:600 22px/1.3 var(--mono);display:block}
+.stats span,small{font-size:12px}
+.tabs{border-bottom:1px solid #cedfd9;gap:28px;margin-bottom:16px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 12px}
+button:disabled{opacity:.4;cursor:default}
+button:not(:disabled):hover{background:#f0f8f6;border-color:#93c1b7}
+:focus-visible{outline:3px solid #e2a047;outline-offset:1px}
+.tabs button{border:none;border-radius:0;background:none;padding:9px 3px 11px;font-weight:600;color:var(--muted);font-size:15px;border-bottom:3px solid transparent}
+.tabs button[aria-pressed=true]{color:var(--teal);border-color:var(--teal)}
+.box{background:#fff;border:1px solid var(--line);border-radius:13px;min-width:0;overflow:hidden}
+.pad{padding:18px 20px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:13px 17px;margin-bottom:15px}
+.toolbar label{font-weight:600}
+input,select{min-width:0;max-width:100%;background:#fbfdfc;border:1px solid #c9dcd6;border-radius:7px;padding:7px 11px}
+#question,#needle{flex:1 1 280px;color:var(--ink)}
+#question{font-size:15px;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(310px, .86fr) minmax(0,1.52fr);gap:15px;align-items:start}
+.sidehead{padding:14px 16px;border-bottom:1px solid var(--line)}
+.sidehead select{padding:3px 5px;font-size:13px}
+.sidehead small{color:var(--teal)}
+.list{max-height:571px;overflow:auto}
+.row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:14px 15px;border:none;border-radius:0;border-bottom:1px solid #e6efec;border-left:3px solid transparent}
+.row:last-child{border-bottom:none}
+.row[aria-pressed=true]{background:var(--pale);border-left-color:var(--teal)}
+.row b,.row small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank,.mono,.score,.value{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.rank{font-size:13px;color:var(--muted)}
+.score{text-align:right;color:var(--teal);font-weight:700;font-size:16px}
+.track{display:block;background:#d6e5e0;height:4px;border-radius:4px;margin-top:4px;overflow:hidden}
+.track i{display:block;height:100%;background:#138e7b}
+.caption{padding:12px 16px;background:#fafcfc;border-top:1px solid var(--line);font-size:12px}
+.pill{padding:3px 8px;background:#e4f4ef;color:var(--teal);font-size:12px;border-radius:5px;font-weight:600}
+.tagline{flex-wrap:wrap;gap:8px}
+#heading{font-size:18px;margin:10px 0 3px;line-height:1.45;overflow-wrap:anywhere}
+#route{font:13px/1.6 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+#body{background:#f6f9f9;padding:12px 14px;margin-top:12px;line-height:1.65;border-radius:7px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;color:#29474d;border:1px solid #e7eeee}
+#body strong{color:#006b62}
+#detail.full #body{max-height:395px}
+#warning{font-size:12px;color:#8b5a27;margin-top:7px;overflow-wrap:anywhere}
+.line{border-top:1px solid var(--line);margin:16px 0}
+#score{font:700 21px var(--mono);color:var(--teal)}
+#graph{width:100%;height:92px;display:block;cursor:crosshair}
+.plot{padding:4px 0 0}
+.plot .spread{flex-wrap:wrap;gap:4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:8px;background:#00796e;margin:0 5px 0 10px}
+.dot.alt{background:#c6742e}
+#dim{width:100%;padding:0;margin:0;accent-color:var(--teal);height:16px}
+#math{font:13px/1.6 var(--mono);padding:7px 12px;background:#eef6f4;border-radius:6px;overflow-wrap:anywhere;color:#11524d}
+#preview{overflow-wrap:anywhere;line-height:2}
+#files{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#files .box{padding:22px}
+#files h2{margin-bottom:12px}
+#files p{margin:8px 0}
+#files .spread{margin:10px 0}
+#files .mono{overflow-wrap:anywhere}
+.sourceBar{display:grid;grid-template-columns:110px 1fr 62px;align-items:center;gap:8px;margin:11px 0}
+.sourceBar b{text-align:right;font-family:var(--mono)}
+.sourceBar .track{height:10px}
+#pager{padding:10px 12px;border-top:1px solid var(--line)}
+footer{font-size:12px;padding:19px 0 28px}
+[hidden]{display:none!important}
+@media(max-width:920px){.grid{grid-template-columns:minmax(270px, .9fr) minmax(0,1.3fr)}.stats div{padding:0 12px}.pad{padding:14px}.toolbar small{width:100%}.row{padding:12px 8px;gap:6px}}
+@media(max-width:720px){.grid,#files{grid-template-columns:1fr}.brand small{display:none}.top{padding:16px 0}.stats{width:100%;justify-content:space-between}.stats div{padding:0 7px}.stats div:first-child{padding-left:0;border:none}.stats b{font-size:18px}h1{font-size:23px}.tabs{gap:10px;justify-content:space-between}.tabs button{font-size:14px}.list{max-height:213px}.toolbar{padding:11px}.toolbar label{font-size:13px}nav{gap:9px}.row{padding:10px}.toolbar button{font-size:13px}#question{flex-basis:100%;order:3}.toolbar small{width:auto;margin-left:auto}.toolbar{gap:7px}.spread{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><div><div class="brand flex"><i>+</i>MedLens <small>医学检验知识库　/　04</small></div><nav><a href="../../chunks/index.html">分块对照</a><a href="../../../docs/04-vector-store.md">学习笔记 ↗</a></nav></div></header>
+<main>
+<div class="top">
+  <div><h1>向量存储实验室</h1><p>从一条问题出发，看 BGE-M3 和 FAISS 怎样找到原文。</p></div>
+  <div class="stats" id="stats"></div>
+</div>
+<div class="tabs"><button id="example" aria-pressed="true">检索演示</button><button id="browse">全部分块</button><button id="structure">存储与校验</button></div>
+<section id="workspace">
+  <div class="toolbar box" id="demoTools"><label for="question">示例问题</label><select id="question"></select><button id="next">换一题 →</button><small>离线回放 · 真实 Top 10</small></div>
+  <div class="toolbar box" id="lookupTools" hidden><input id="needle" type="search" placeholder="按正文、标题、Chunk ID 或 FAISS 行号查找" aria-label="查找分块"><select id="source" aria-label="来源"><option value="">全部来源</option></select><select id="lang" aria-label="语种"><option value="">全部语言</option><option value="zh">中文</option><option value="en">英文</option></select><button id="reset">重置</button><small>本地字面筛选</small></div>
+  <div class="grid">
+    <aside class="box">
+      <div class="spread sidehead"><h2 id="listTitle">相似度排名</h2><select id="k" aria-label="展示数量"><option value="5">前 5 条</option><option value="10">前 10 条</option><option value="3">前 3 条</option></select><small id="counter"></small></div>
+      <div class="list" id="list"></div>
+      <p class="caption" id="tip">分数是余弦相似度。点选任意结果，查看实际入库文本及分数计算。排名靠前也可能答非所问。</p>
+      <div class="spread" id="pager" hidden><button id="prevPage">上一页</button><small id="page"></small><button id="nextPage">下一页</button></div>
+    </aside>
+    <article id="detail" class="box pad">
+      <div class="spread"><div class="flex tagline" id="tags"></div><a id="parent" href="../../chunks/index.html">回到分块 ↗</a></div>
+      <h2 id="heading"></h2>
+      <div id="route"></div>
+      <div id="body" tabindex="0" aria-label="向量模型的实际输入"></div>
+      <div id="warning"></div>
+      <div class="line"></div>
+      <section id="compare">
+        <div class="spread"><h2>这个分数怎么算？</h2><strong id="score"></strong></div>
+        <div class="plot">
+          <div class="spread"><small>两个单位向量的内积等于余弦相似度。</small><small><i class="dot"></i>问题<i class="dot alt"></i>分块</small></div>
+          <canvas id="graph" aria-label="问题和分块向量的各维取值，横轴为维度"></canvas>
+          <input id="dim" type="range" min="0" max="1023" value="0" aria-label="选择向量维度">
+          <div id="math"></div>
+          <small>拖动滑块查看每一维的乘积。相加得到相似度，分数不代表答案正确率。</small>
+        </div>
+      </section>
+      <section id="sample" hidden><h3>稠密向量 · 前 12 维</h3><div id="preview" class="mono"></div><p id="norm"></p></section>
+    </article>
+  </div>
+</section>
+<div id="files" hidden></div>
+<footer>MedLens · 本机快照。页面不发送请求，示例用于验证向量检索。医学内容请回查原始出处。</footer>
+</main>
+<script type="application/json" id="data">__VECTOR_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),{manifest:m,demos,vectors,rows,sources,probes}=JSON.parse($('data').textContent);
+const fmt=x=>x.toLocaleString('en-US'), mb=x=>(x/1048576).toFixed(2)+' MiB';
+const make=(tag,txt,cls='')=>{let n=document.createElement(tag);n.textContent=txt;n.className=cls;return n};
+const val=(id,s)=>{$(id).textContent=s};
+let mode='example',demo=demos[0],selected=-1,page=0,filtered=[],batch=[],v=null;
+for(const [value,label] of [[fmt(m.chunks),'入库分块'],[fmt(m.model.dimension),'每块维度'],[mb(m.validation.matrix_bytes).split(' ')[0],'矩阵大小 / MiB'],[Object.keys(m.collections).length,'资料类别']]){
+ let c=make('div','');c.append(make('b',value),make('span',label));$('stats').append(c)
+}
+demos.forEach((d,i)=>$('question').add(new Option(d.text,i)));
+Object.entries(sources).forEach(([id,s])=>$('source').add(new Option(s,id)));
+function title(r){
+ if(!r.heading||r.title===r.heading)return r.title;
+ return r.source==='china_pdf'?r.heading+' · '+r.title:r.title+' · '+r.heading
+}
+const hints=[
+ '比较第 1 和第 3 条的指标名。问的是白蛋白，最高分却是白球比例。提到同一个词就足够回答这个问题吗？',
+ '中文问题也能找到英文原文。注意区分 “What is …?” 和 “What is it used for?” 两个小节。',
+ '对照缩写和中文名。点开候选，找出哪句话直接回答了“反映什么”。',
+ '留意第 1 条的块编号。回到分块页，看第 2 块保留了多少标题与上文。',
+ '这道题和第 1 题使用同一指标，意图变成了查标本。检查前两条的项目名称。',
+ '比较科普文章和检验手册。哪一条直接解释缩写，哪一条只提供检测信息？',
+ '点开不同来源，比较“介绍这项检查”和“说明检测用途”对应的原句。',
+ '一个宽泛问题可以有多份相关资料。只取排名第一的片段，可能遗漏哪些项目？'
+];
+function track(n){
+ const bar=make('span','','track'),fill=make('i','');
+ fill.style.width=Math.min(100,Math.max(0,100*n))+'%';bar.append(fill);return bar
+}
+function draw(){
+ if(mode!=='example'||!v)return;
+ let canvas=$('graph'),ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w)return;
+ const ratio=Math.max(2,window.devicePixelRatio);
+ canvas.width=w*ratio;canvas.height=h*ratio;ctx.scale(ratio,ratio);
+ const a=demo.vec,n=a.length,at=i=>i*(w-2)/(n-1)+1,scale=h*.45/Math.max(...a.map(Math.abs),...v.map(Math.abs));
+ ctx.strokeStyle='#c9d8d8';ctx.beginPath();ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);ctx.stroke();
+ ctx.globalAlpha=.79;
+ for(const [arr,c] of [[a,'#00796e'],[v,'#c6742e']]){
+  ctx.fillStyle=c;
+  arr.forEach((x,i)=>ctx.fillRect(at(i),h/2,Math.max(.65,w/n),-x*scale))
+ }
+ const j=Number($('dim').value);
+ ctx.globalAlpha=1;ctx.fillStyle='#102f34';ctx.fillRect(at(j),3,1.3,h-6);
+ val('math','第 '+(j+1)+' 维　'+a[j].toFixed(6)+' × '+v[j].toFixed(6)+' ≈ '+(a[j]*v[j]).toFixed(8))
+}
+$('dim').oninput=draw;
+$('graph').onpointermove=e=>{
+ if(e.pointerType!=='mouse')return;
+ $('dim').value=Math.round(e.offsetX/Math.max(1,$('graph').clientWidth-1)*(demo.vec.length-1));draw()
+};
+window.addEventListener('resize',draw);
+function selectRow(id){
+ selected=id;const r=rows[id],isDemo=mode==='example';
+ $('detail').hidden=!r;
+ if(!r)return;
+ for(const b of $('list').children)b.setAttribute('aria-pressed',String(Number(b.dataset.id)===id));
+ $('tags').replaceChildren(make('span',sources[r.source],'pill'),make('small',(r.lang==='zh'?'中文':'英文')+' · '+r.n+' Token · '+r.loc));
+ $('parent').href='../../chunks/index.html#id='+encodeURIComponent(r.parent)+'&part='+r.part;
+ val('heading',title(r));val('route','FAISS ['+id+']  →  '+r.id);
+ $('body').replaceChildren(make('strong',r.prefix),document.createTextNode(r.text.slice(r.prefix.length)));
+ $('body').scrollTop=0;
+ val('warning',[r.flags.length?'处理提示　'+r.flags.join(' · '):'',r.alias.length?'另有 '+r.alias.length+' 个相同文本的来源':''].filter(Boolean).join('　'));
+ $('compare').hidden=!isDemo;$('sample').hidden=isDemo;$('detail').classList.toggle('full',!isDemo);
+ if(isDemo){
+  v=vectors[id];$('dim').max=v.length-1;
+  val('score','Σ = '+demo.hits.find(h=>h[0]===id)[1].toFixed(6));draw()
+ }else{
+  val('preview','[ '+r.sample.map(x=>x.toFixed(6)).join(', ')+', … ]');
+  val('norm','向量长度 ‖x‖₂ = '+r.norm.toFixed(8)+'　·　共 '+m.model.dimension+' 维')
+ }
+}
+function renderList(prefer){
+ const isDemo=mode==='example',list=$('list');list.replaceChildren();
+ batch=isDemo?demo.hits.slice(0,Number($('k').value)):filtered.slice(page*10,page*10+10);
+ val('counter',isDemo?'':fmt(filtered.length)+' 条');val('page',(filtered.length?page+1:0)+' / '+Math.ceil(filtered.length/10));
+ if(isDemo)val('tip','观察任务　'+hints[demos.indexOf(demo)]);
+ $('prevPage').disabled=page===0;$('nextPage').disabled=(page+1)*10>=filtered.length;
+ batch.forEach(([id,score],i)=>{
+  const r=rows[id],b=make('button','','row'),desc=make('div',''),right=make('div','','score');
+  b.dataset.id=id;b.title=title(r);b.onclick=()=>selectRow(id);
+  b.append(make('span',String(i+1).padStart(2,'0'),'rank'),desc,right);
+  desc.append(make('b',title(r)),make('small',sources[r.source]+' · '+r.lang.toUpperCase()+' · '+r.n+' Token'));
+  if(isDemo)right.append(score.toFixed(4),track(score));else right.append(make('small','#'+id));
+  list.append(b)
+ });
+ list.scrollTop=0;
+ if(!batch.length)list.append(make('p','没有符合条件的分块，请调整筛选。','pad'));
+ selectRow(batch.some(h=>h[0]===prefer)?prefer:batch[0]?.[0])
+}
+function filterList(){
+ const needle=$('needle').value.trim().toLowerCase(),source=$('source').value,lang=$('lang').value;
+ const number=/^#?\d+$/.test(needle)?Number(needle.replace('#','')):-1;
+ page=0;filtered=[];
+ rows.forEach((r,i)=>{
+  if((!source||r.source===source)&&(!lang||r.lang===lang)&&(!needle||i===number||r.id.toLowerCase().includes(needle)||r.text.toLowerCase().includes(needle)))filtered.push([i])
+ });
+ if(number>=0)filtered.sort(([a],[b])=>(b===number)-(a===number));
+ renderList(number)
+}
+function show(tab){
+ mode=tab;const isDemo=mode==='example';
+ for(const t of ['example','browse','structure'])$(t).setAttribute('aria-pressed',String(t===tab));
+ $('files').hidden=tab!=='structure';$('workspace').hidden=tab==='structure';
+ if(tab==='structure')return;
+ $('demoTools').hidden=!isDemo;$('lookupTools').hidden=isDemo;$('k').hidden=!isDemo;$('tip').hidden=!isDemo;$('pager').hidden=isDemo;
+ val('listTitle',isDemo?'相似度排名':'分块清单');
+ if(isDemo)renderList();else filterList()
+}
+for(const t of ['example','browse','structure'])$(t).onclick=()=>show(t);
+$('k').onchange=()=>renderList(selected);
+$('question').onchange=()=>{demo=demos[Number($('question').value)];renderList()};
+$('next').onclick=()=>{$('question').selectedIndex=($('question').selectedIndex+1)%demos.length;$('question').onchange()};
+$('needle').oninput=filterList;$('source').onchange=filterList;$('lang').onchange=filterList;
+$('reset').onclick=()=>{for(const key of ['needle','source','lang'])$(key).value='';filterList()};
+$('prevPage').onclick=()=>{page--;renderList()};$('nextPage').onclick=()=>{page++;renderList()};
+function box(name,parts){
+ const root=make('section','','box');root.append(make('h2',name));
+ for(const [label,info] of parts){
+  let d=make('div','','spread');d.append(make('span',label),make('strong',info,'mono'));root.append(d)
+ }
+ $('files').append(root);return root
+}
+const sourcesBox=box('01　输入分块',[]);
+for(const [s,n] of Object.entries(m.collections).sort((a,b)=>b[1]-a[1])){
+ const d=make('div','','sourceBar');d.append(make('span',sources[s]),track(n/m.chunks),make('b',fmt(n)));sourcesBox.append(d);
+}
+sourcesBox.append(make('p','中文 '+fmt(m.languages.zh)+' 块，英文 '+fmt(m.languages.en)+' 块。分块已有标题，只有 page_content 进入模型。'));
+box('02　生成向量',[['模型',m.model.name],['推理后端',m.provider],['文档输入量',fmt(m.tokens)+' Token'],['模型输出',m.model.output],['最长输入',m.max_tokens+' Token'],['向量矩阵',m.chunks+' × '+m.model.dimension+' · float32']]).append(make('p','文档和查询均做 L2 归一化。分块按长度组批计算，再还原为原始行序。'));
+box('03　存储文件',[['索引类型',m.index],['index.faiss',mb(m.files['index.faiss'].bytes)],['index.pkl',mb(m.files['index.pkl'].bytes)]]).append(make('p','index.faiss 保存稠密向量。index.pkl 保存 LangChain 文档和行号到 Chunk ID 的映射。仅从可信本地快照加载。'),make('p','manifest.json 保存模型与输入摘要、版本和校验结果。'),Object.assign(make('a','查看本次构建清单 ↗'),{href:'manifest.json'}));
+box('04　落盘后复核',[['正文、编号与元数据',fmt(m.validation.documents_checked)+' / '+fmt(m.chunks)],['向量长度范围',m.validation.min_norm.toFixed(7)+' – '+m.validation.max_norm.toFixed(7)],['重新编码最低余弦',Math.min(...probes).toFixed(7)],['按内积复算 Top 10',demos.length+' / '+demos.length+' 组']]).append(make('p','按来源各取一块在 CPU 重新编码。分数核对检查的是运算与映射。尚未做医学相关性标注，不能据此推算召回率。'));
+const target=new URLSearchParams(location.hash.slice(1));
+if(target.has('id')){$('needle').value=target.get('id');show('browse')}
+else if(target.has('q')&&demos[Number(target.get('q'))-1]){$('question').selectedIndex=Number(target.get('q'))-1;$('question').onchange();show('example')}
+else show(target.has('files')?'structure':'example');
+</script>
+</body>
+</html>

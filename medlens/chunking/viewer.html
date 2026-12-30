@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>MedLens · 文本分块</title>
+<style>
+:root{--ink:#163337;--teal:#00685e;--bg:#f4f7f6;--border:#d8e3df;--soft:#e5f4ef;--sub:#547175}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 'Segoe UI','Microsoft Yahei',sans-serif}
+main{width:94%;max-width:1460px;margin:auto;padding-bottom:24px}
+header,nav,.line,.stats,.bar,.row,.buttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line,.bar{justify-content:space-between}header{padding:16px 0;border-bottom:1px solid var(--border)}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.6px}.logo b{background:var(--teal);color:white;padding:3px 8px;border-radius:10px;margin-right:8px;font-size:18px}.logo span{margin-left:15px;color:var(--teal);font-size:13px;letter-spacing:1px;font-weight:500}
+a{color:var(--teal);text-underline-offset:4px}.bar{margin:15px 0}.stats{gap:24px}.stats strong{font-size:24px;color:var(--teal);display:block;line-height:1.2}.stats div{font-size:12px;color:var(--sub)}
+h1,h2,p{margin:0}h1{font-size:26px}h2{font-size:16px}
+small,.sub,footer{color:var(--sub);font-size:13px}footer{padding-top:10px}
+article,details{background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+details{padding:10px 15px;margin:12px 0}summary{cursor:pointer;color:var(--teal);font-weight:600}details p{margin-top:8px}
+.table{overflow:auto}table{border-collapse:collapse;width:100%;text-align:right;margin-top:12px;white-space:nowrap}
+td,th{border-bottom:1px solid var(--border);padding:5px 10px}td:first-child,th:first-child{text-align:left}
+select,button,input{font:inherit;color:inherit;border:1px solid #cbdcd9;background:white;border-radius:8px;padding:6px 11px;max-width:100%}
+select,button{cursor:pointer}button:hover:not(:disabled),.on{background:var(--soft);border-color:var(--teal);color:var(--teal)}button:disabled{opacity:.4;cursor:default}
+input{flex:1;min-width:190px}#docs{flex:1;min-width:0;width:100%}#examples{font-size:13px;margin:10px 0}#examples button{padding:3px 8px;color:var(--teal)}
+.box{padding:13px 16px}#navigator{margin-bottom:12px}.buttons{gap:6px}#strip{display:flex;overflow-x:auto;gap:7px;margin-top:9px;padding-bottom:4px}
+#strip button{white-space:nowrap;text-align:left;position:relative;padding:6px 12px 10px;font-size:13px}#strip i{position:absolute;height:4px;bottom:0;left:0;background:#46a594;border-radius:6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair article{min-width:0}.line{padding:12px 16px;border-bottom:1px solid var(--border)}.pane{height:max(425px,calc(100vh - 542px));overflow:auto;padding:16px;scrollbar-color:#c4d7d1 transparent;scrollbar-width:thin}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.88}.heading{background:#eff1fd;border-left:3px solid #7978c6;margin:8px 0 12px;padding:8px 12px;color:#43417e;white-space:pre-wrap;overflow-wrap:anywhere}
+mark,.green{background:#c6efdf;color:inherit}.yellow{background:#ffe7ad;color:#774711}.tag{padding:2px 8px;border-radius:5px;font-size:12px}.code{font:13px Consolas,monospace;overflow-wrap:anywhere}
+#position{margin-top:8px}#warning{margin:8px 0;color:#8f530c}.empty{padding:16px}.pane p{margin-bottom:9px}
+@media(max-width:860px){.pair{grid-template-columns:1fr}.pane{height:360px}.stats{gap:15px}.stats strong{font-size:21px}.bar{gap:16px}#docs{flex-basis:100%}.buttons{max-width:100%}.line{align-items:start}}
+</style></head>
+<body><main>
+<header><div class="logo"><b>＋</b>MedLens<span>02　/　清洗后分块</span></div><nav><a href="../loaded/index.html">数据加载</a><a href="../cleaned/index.html">清洗对照</a><a href="../../docs/02-chunking.md">学习笔记</a><a href="inventory.csv">分块清单</a><a href="summary.json">统计明细</a></nav></header>
+<div class="bar"><div><h1>从清洗后的正文到检索块</h1><p class="sub">选择文档与分块，对照标题、正文边界和重叠区域。</p></div><div class="stats" id="stats"></div></div>
+<details><summary>查看六类来源的分块结果与长度分布</summary><div id="audit" class="table"></div></details>
+<div class="row"><input type="search" id="q" placeholder="搜索标题、正文或文档 ID" aria-label="搜索"><select id="source" aria-label="来源"><option value="">全部来源</option></select><select id="mode" aria-label="处理方式"><option value="">全部文档</option><option value="split">仅切分文档</option><option value="intact">仅整条保留</option><option value="html_fragment">原表缺少名称</option><option value="pdf_grid">复杂 PDF 表格</option></select><button id="reset">重置</button></div>
+<div id="examples" class="row"><span class="sub">对照示例</span></div>
+<article class="box" id="navigator">
+<div class="row"><span id="found"></span><select id="docs" aria-label="选择文档"></select><div class="buttons"><button id="prev">← 上一块</button><button id="next">下一块 →</button></div></div>
+<div id="strip"></div><div class="sub" id="position"></div>
+</article>
+<div class="pair" id="pair">
+<article><div class="line"><h2>清洗后正文</h2><a id="origin" target="_blank" rel="noopener">回查来源 ↗</a></div><div class="pane" id="left"><div id="parent" class="text"></div></div></article>
+<article><div class="line"><h2>待向量化文本</h2><div><span class="tag green">本块新增正文</span> <span class="tag yellow">沿用上一块</span></div></div>
+<div class="pane" id="right"><p id="key" class="code"></p><div id="explain" class="sub"></div><div id="warning"></div>
+<div id="header" class="heading"></div><div id="child" class="text"></div><details id="rows"><summary>查看原表行列对应</summary><pre id="layout"></pre></details></div>
+</article></div>
+<footer>长度包含 BGE-M3 的起止标记。蓝紫色为添加的标题或列名，随正文参与计数。清洗后正文位置按字符从 0 开始，右端不含。浏览与检索效果评测分开进行。</footer>
+</main>
+<script id="payload" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),{stats:s,rows,order}=JSON.parse($('payload').textContent),num=n=>n.toLocaleString('en-US');
+const modes={intact:'整条保留',recursive:'自然段和句子递归切分',pdf_grid:'按原始表格行分组',pdf_fields:'按完整字段切分',pdf_field_text:'长字段递归切分',web_text:'表格外正文',html_item:'按表内项目分组',html_fragment:'原表缺少项目名',html_table:'按比较表分组'};
+const groups=s.collections,ids=new Map(rows.map(r=>[r.id,r]));
+for(const [v,k] of [[s.parents,'清洗后文档'],[s.intact,'整条保留'],[s.split,'需要切分'],[s.chunks,'最终分块'],[s.max,'最大 Token 数']])$('stats').innerHTML+='<div><strong>'+num(v)+'</strong>'+k+'</div>';
+let audit='<table><tr><th>来源</th><th>文档</th><th>保留</th><th>切分</th><th>最终分块</th><th>中位 Token</th><th>P95</th><th>最大</th></tr>';
+for(const g of order){const t=groups[g];$('source').add(new Option(t.label,g));audit+='<tr><td>'+t.label+'</td>'+[t.parents,t.intact,t.split,t.chunks,t.p50,t.p95,t.max].map(n=>'<td>'+num(n)+'</td>').join('')+'</tr>'}
+$('audit').innerHTML=audit+'</table><p>'+['1–64','65–128','129–256','257–384','385–512'].map((t,i)=>t+' Token　<b>'+num(s.length_bins[i])+'</b> 块').join('　 · 　')+'</p>';
+let row,index=0;
+const search=rows.map(d=>[d.id,d.title,d.heading,d.body].join(' ').toLowerCase());
+function show(i){
+ index=i;const c=row.parts[i],count=row.parts.length;
+ $('prev').disabled=!i;$('next').disabled=i>=count-1;
+ for(const [n,b] of Array.from($('strip').children).entries())b.classList.toggle('on',n===i);
+ const strip=$('strip'),active=strip.children[i];
+ strip.scrollLeft+=active.getBoundingClientRect().left-strip.getBoundingClientRect().left-15;
+ $('position').textContent=groups[row.g].label+'　·　'+row.locator+'　·　切分前 '+num(row.before)+' Token　→　'+count+' 块　·　本块 ['+c.a+', '+c.b+')'+(c.r1?'　·　表 '+c.table+' 第 '+c.r1+(c.r2>c.r1?'–'+c.r2:'')+' 行':'');
+ $('origin').href='../loaded/index.html#id='+encodeURIComponent(row.id);
+ $('key').textContent=row.id+'#c'+String(i+1).padStart(3,'0');
+ $('explain').textContent=modes[c.mode]+'　·　'+c.n+' / '+s.limit+' Token　·　实际重叠 '+c.ov+' Token';
+ $('header').textContent=c.header;
+ $('warning').textContent=c.mode==='html_fragment'?'原表缺少项目名，已移出待索引文件，需结合原表。':row.flags.length?'原文标记　'+row.flags.join(' / '):'';
+ const start=c.a,end=c.b,shared=i?Math.max(start,row.parts[i-1].b):start;
+ const mark=document.createElement('mark'),ov=document.createElement('mark');
+ mark.textContent=row.body.slice(shared,end);ov.textContent=row.body.slice(start,shared);ov.className='yellow';
+ $('parent').replaceChildren(row.body.slice(0,start),ov,mark,row.body.slice(end));
+ const box=$('left');box.scrollTop+=((shared>start?ov:mark).getBoundingClientRect().top-box.getBoundingClientRect().top)-32;
+ const reused=ov.cloneNode(true);reused.textContent=reused.textContent.trimStart();
+ $('child').replaceChildren(reused,shared>start?mark.textContent.trimEnd():mark.textContent.trim());
+ $('right').scrollTop=0;
+ $('rows').hidden=!c.layout;$('rows').open=false;$('layout').textContent=c.layout?JSON.stringify(c.layout,null,2):'';
+}
+function pick(id,i=0){
+ row=ids.get(id);$('docs').value=id;$('strip').replaceChildren();
+ for(const [j,c] of row.parts.entries()){const b=document.createElement('button');b.textContent=(j+1)+' · '+c.n+' Token';const r=document.createElement('i');r.style.width=100*c.n/s.limit+'%';b.append(r);b.onclick=()=>show(j);$('strip').append(b)}
+ show(Math.min(Math.max(0,i),row.parts.length-1))
+}
+function filter(id,i=0){
+ const q=$('q').value.trim().toLowerCase(),g=$('source').value,m=$('mode').value;
+ const a=rows.filter((d,n)=>(!q||search[n].includes(q))&&(!g||d.g===g)&&(!m||(m==='split'?d.parts.length>1:d.parts.some(c=>c.mode===m))));
+ $('found').textContent=num(a.length)+' 份文档';$('docs').replaceChildren();
+ $('pair').style.display=a.length?'':'none';$('prev').disabled=$('next').disabled=true;$('strip').replaceChildren();
+ if(!a.length){$('position').textContent='没有匹配结果，请调整筛选。';return}
+ const f=document.createDocumentFragment();
+ for(const d of a)f.append(new Option(d.title+(d.title===d.heading?'':' · '+d.heading)+'　/　'+d.id,d.id));
+ $('docs').append(f);const selected=a.find(d=>d.id===id)||a[0];
+ pick(selected.id,m&&m!=='split'?selected.parts.findIndex(p=>p.mode===m):i)
+}
+function focus(id,i){for(const k of ['q','source','mode'])$(k).value='';filter(id,i)}
+for(const [label,id,i] of [['CEA 整段','mp-cea-test:7',0],['英文长文本','mp-pneumococcal-disease-tests:4',1],['中文长文','v2cn-qh-cbc:1',1],['按项目分组','v2cn-jning:1',30],['PDF 长字段','cn-qd8:p48t1r2',1],['C4 卡片','ai-ce7856e05823502c7902:card',0]]){
+ if(ids.has(id)){const b=document.createElement('button');b.textContent=label;b.onclick=()=>focus(id,i);$('examples').append(b)}
+}
+$('docs').onchange=()=>pick($('docs').value,Math.max(0,ids.get($('docs').value).parts.findIndex(c=>c.mode===$('mode').value)));
+$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);
+$('q').oninput=$('mode').onchange=$('source').onchange=()=>filter();
+$('reset').onclick=()=>focus();
+function openLink(){const h=new URLSearchParams(location.hash.slice(1));focus(h.get('id')||'mp-pneumococcal-disease-tests:4',Math.max(0,(parseInt(h.get('part'))||2)-1))}
+window.onhashchange=openLink;openLink()
+</script></body></html>

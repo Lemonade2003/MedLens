@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>MedLens · J0 裁判错误注入实验室</title>
+<style>
+:root{--ink:#143437;--muted:#50696b;--pale:#f2f6f5;--line:#d3e0dd;--teal:#006d59;--mint:#e0f4eb;--rust:#a43925;--orange:#cb573a;--blush:#fff0eb;--blue:#315a91;--ice:#e9f2fb;--gold:#924e08;--sand:#fff2d9}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--pale);font:15px/1.65 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1430px;margin:auto;padding:22px clamp(16px,3.5vw,46px)}
+h1,h2,h3,h4,p,blockquote{margin:0}
+h1{font-size:clamp(25px,3vw,36px);letter-spacing:-.025em;line-height:1.4;margin:19px 0 6px}
+h2{font-size:20px}h3{font-size:17px;line-height:1.5}h4{font-size:15px}
+a{color:var(--teal);text-underline-offset:3px}
+header{background:#112f36;color:white}
+header .wrap{padding-bottom:26px}
+header p{color:#c5e0db;font-size:14px}
+nav{font-size:13px;color:#b4d4d0}nav b{color:#8be5c9;letter-spacing:.15em;font-size:15px}
+nav a{color:#d6f7ef;text-decoration:none}nav a:hover{text-decoration:underline}
+section{margin:0 0 24px}section,article,aside,details,.tile{scroll-margin-top:14px;min-width:0;overflow-wrap:anywhere}
+.row,.flex{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.row{justify-content:space-between}.gap{gap:16px}
+small,.sub,summary,footer{color:var(--muted);font-size:13px;line-height:1.65}
+input,select,button{min-width:0;max-width:100%;padding:7px 11px;font:inherit;font-size:14px;line-height:1.55;color:inherit;background:white;border:1px solid #bdcfcb;border-radius:7px}
+button,select,summary{cursor:pointer}
+button:disabled{cursor:default}
+button:hover:not(:disabled),select:hover{border-color:var(--teal);background:#edf9f4}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--teal);color:white;border-color:var(--teal)}
+:focus-visible{outline:3px solid #d99d23;outline-offset:3px}
+details{margin-top:12px}summary{font-weight:600}details[open]>summary{margin-bottom:9px}
+.panel,.tile{padding:17px 19px;background:white;border:1px solid var(--line);border-radius:12px}
+details.panel{padding:11px 16px}
+.grid{display:grid;gap:13px;margin-top:12px;align-items:start}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch}
+.overview{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:stretch}
+.cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.tile{padding:13px 16px}
+.tile strong{display:block;font-size:14px;font-weight:600}
+.tile .num{font-size:clamp(24px,2.3vw,31px);margin:2px 0;line-height:1.4;font-weight:700;letter-spacing:-.025em}
+.num small{margin-left:8px;letter-spacing:normal;font-weight:400;white-space:nowrap}
+.kicker{color:var(--teal);font-size:12px;font-weight:700;letter-spacing:.05em}
+.pill{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:5px;padding:2px 7px;line-height:1.65;font-size:12px;font-weight:600;white-space:nowrap;color:#485d65;background:#ecf1f2}
+.note{margin:10px 0 0;border-radius:8px;background:var(--pale);padding:10px 13px;line-height:1.7;font-size:14px;overflow-wrap:anywhere}
+.ok{color:var(--teal);background:var(--mint)}
+.bad{color:var(--rust);background:var(--blush)}
+.warn{color:var(--gold);background:var(--sand)}
+.info{color:var(--blue);background:var(--ice)}
+.tiny{font-size:13px;padding:4px 9px}
+#matrix{display:grid;gap:5px;margin:12px 0;align-items:stretch}
+.head{display:grid;align-content:center;text-align:center;color:var(--muted);font-size:13px;min-width:0}
+.cell{border:1px solid transparent;padding:9px 3px;min-height:50px;font-size:20px;font-weight:650;line-height:1.35}
+.cell small{display:block;color:inherit;font-weight:400;padding-top:4px;font-size:12px}
+.cell:disabled{color:#788d8a;background:#f4f7f6;font-size:15px}
+.cell:hover:not(:disabled){background:white}
+#types{display:grid;gap:4px;margin-top:9px}
+.type{display:grid;grid-template-columns:minmax(98px,1.3fr) minmax(60px,2.4fr) minmax(35px,.6fr) minmax(54px,.75fr);gap:8px;padding:5px 6px;align-items:center;font-size:13px;text-align:right;border:1px solid transparent;background:transparent;line-height:1.5}
+.type span:first-child{text-align:left}.type b{font-weight:600}
+.track{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#e5ecea}
+.track span{min-width:0;display:block;height:100%}.hit{background:#11836d}.miss{background:var(--orange)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
+#scoreLine{padding-top:6px;font-size:13px}
+.kv{font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}.kv:last-child{border:0}
+.kv b{font-weight:600}
+#filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:11px}
+#search{flex:1 1 185px}
+#filters select{flex:0 1 auto}
+#filterText{margin-top:7px}
+.workspace{grid-template-columns:minmax(225px,26%) minmax(0,1fr)}
+#cases{padding:6px;display:grid;gap:4px;max-height:min(800px,85vh);overflow:auto;overscroll-behavior:contain;scrollbar-color:#9cb6b3 transparent}
+.case{text-align:left;padding:9px 10px;font-size:13px;border-color:transparent;min-width:0;overflow-wrap:anywhere}
+.case[aria-current=true]{background:#eef9f6;border-color:#a0c9bc;box-shadow:inset 3px 0 var(--teal)}
+.case b{font-size:14px}
+.preview{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--muted);margin-top:3px}
+#question{margin-top:12px;font-size:18px}
+.example{padding:12px;background:#f5f8f8;border:1px solid var(--line);border-radius:9px;min-width:0}
+.example.test{background:#fdfaf5;border-color:#efe0c8}
+.example p{margin-top:7px;font-size:16px}
+mark{background:#ffe3b8;color:#672f05;border-radius:3px;padding:1px}
+.src{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+blockquote{border-left:3px solid #6fb5a3;white-space:pre-wrap;overflow-wrap:anywhere;background:#f1faf6;padding:9px 12px;margin:6px 0;font-size:14px;line-height:1.75}
+.removed blockquote{border-color:#dfb98e;background:#fbf6ef}
+.mono{font:12px/1.65 Consolas,"Microsoft YaHei UI",monospace;color:var(--muted);overflow-wrap:anywhere}
+.reason{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.reason p{margin-top:7px;font-size:14px}
+#detail[hidden],[hidden]{display:none!important}
+.table{overflow:auto;margin-top:11px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:8px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:13px;background:var(--pale)}
+td.wraptext{min-width:205px;white-space:normal;font-size:13px}
+footer{border-top:1px solid var(--line);padding:15px 0}
+@media(max-width:1050px){.wrap{padding:18px}.panel{padding:14px}.grid{gap:10px}.tile{padding:11px 12px}.type{gap:6px}.num small{font-size:12px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.overview,.workspace{grid-template-columns:minmax(0,1fr)}#cases{grid-template-columns:repeat(2,minmax(0,1fr));max-height:225px}.cell{min-height:42px}.type{grid-template-columns:minmax(98px,1.4fr) minmax(60px,3fr) 43px 54px}}
+@media(max-width:580px){.wrap{padding:14px}.panel{padding:13px}.grid{gap:8px}.cols{grid-template-columns:minmax(0,1fr)}h2{font-size:18px}h3{font-size:16px}nav .gap{gap:10px}#question{font-size:17px}.tile strong{font-size:13px}.tile .sub{font-size:12px}.num small{margin-left:5px}.cell{padding:7px 1px;font-size:17px}.head{font-size:12px}.type{padding:5px 1px;grid-template-columns:90px minmax(30px,1fr) 38px 51px;font-size:12px}.case{padding:8px}#cases{grid-template-columns:minmax(0,1fr);max-height:179px}.note{padding:9px 10px}#filters select{flex:1 1 110px}#filters #search{flex:1 1 190px}.example p{font-size:15px}td,th{padding:7px;font-size:13px}.table{margin-right:-6px}#matrix{gap:3px}.gap{gap:10px}}
+@media(max-width:380px){.wrap{padding:10px}.tile{padding:9px}.tile .num small{display:block;margin:0}.panel{padding:11px}.type{gap:4px}.head{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<nav class="row"><div><b>MEDLENS</b>　/　19　裁判基线</div><div class="flex gap"><a href="../quality18/index.html">实答评测</a><a href="../generation50/index.html">参考题库</a><a href="cases.csv" download>导出样本 ↓</a></div></nav>
+<h1>裁判能识别哪些证据错误？</h1>
+<p id="intro"></p>
+</div></header>
+<main class="wrap">
+<section id="overview">
+<div class="row"><h2>01　判错能力</h2><div id="tabs" class="flex" role="group" aria-label="切换样本集"><button data-split="dev">开发集</button><button data-split="regression">已观察回归集</button></div></div>
+<p id="scope" class="sub"></p>
+<div id="cards" class="grid cards"></div>
+<div class="grid overview">
+<article class="panel">
+<div class="row"><h3>混淆矩阵</h3><div class="flex"><button class="tiny" id="binary">二分类</button><button class="tiny" id="four">四分类</button></div></div>
+<p class="sub">行看预标，列看 J0。点有数字的格子复查样本。</p>
+<div id="matrix" role="group" aria-label="预标与裁判预测的交叉计数"></div>
+<div id="scoreLine" class="row"></div>
+<div id="legend" class="note"></div>
+</article>
+<article class="panel">
+<div class="row"><h3>哪类错误易漏检？</h3><div class="flex sub"><span><i class="dot hit"></i>检出</span><span><i class="dot miss"></i>误放</span></div></div>
+<p class="sub">只看预标未充分支持的样本，按检出率升序排列。点一行查看例子。</p>
+<div id="types"></div>
+<p class="sub" style="margin-top:8px">部分类型样本量很小，请同时看分子与分母。不同变体可能来自同一原题。</p>
+</article>
+</div>
+<details class="panel" id="methods"><summary>如何读懂这些分数？</summary>
+<div id="rates"></div>
+<p class="note">预标 A 以明确数值、关系变化或来源规则判定。预标 B 按题卡和原文判定。待复核样本仅用于逐条检查，不进入上方统计。</p><p class="note info">本页评测断言与对应引文之间的关系。题库的预标基于项目材料，未经临床专家审定。对照实验包含故意制造的错误。所有样本仅用于评测，不可用作诊疗依据。</p>
+</details>
+</section>
+<details class="panel" id="advanced"><summary>展开置信区间、参考核验与配对分母</summary><div id="uncertainty"></div></details>
+<section id="inspect">
+<div class="row"><h2>02　逐条复核</h2><span class="sub">筛选只作用于本节</span></div>
+<div id="filters">
+<select id="outcome" aria-label="按判定筛选"></select>
+<select id="kind" aria-label="按变体类型筛选"></select>
+<select id="topic" aria-label="按原题筛选"></select>
+<input id="search" type="search" placeholder="搜索断言、引文或编号" aria-label="搜索断言、引文或编号" autocomplete="off">
+<button id="reset">清空筛选</button>
+</div>
+<div class="row" id="filterText"><small id="match" aria-live="polite"></small><div class="flex"><button class="tiny" id="prev">上一条</button><button class="tiny" id="next">下一条</button></div></div>
+<div class="grid workspace">
+<aside class="panel" id="cases" aria-label="符合筛选条件的样本"></aside>
+<article id="detail" class="panel">
+<div class="row"><div class="flex" id="metadata"></div><a class="sub" id="questionLink" target="_blank" rel="noopener noreferrer">查看题库依据 ↗</a></div>
+<h3 id="question"></h3>
+<div class="grid cols" id="pair"></div>
+<div class="note warn">实验含人为修改。橙色标记文本变化范围，证据变动见下方原句。</div>
+<div class="reason" id="verdicts"></div>
+<div class="reason"><div class="row"><h4>引用原句</h4><small>按裁判输入序号排列，另列移除的原句</small></div><div id="sources"></div></div>
+<details id="truth"><summary>参考核验与引用支持有何不同？</summary><div id="truthInfo"></div></details>
+<div id="repeat"></div>
+</article>
+</div>
+</section>
+<section id="robust">
+<h2>03　重复请求与等义变体</h2>
+<div class="grid cols"><article class="panel" id="same"></article><article class="panel" id="variants"></article></div>
+<details class="panel" id="stability"><summary>查看逐条稳定性结果</summary><div id="stableRows" class="table"></div></details>
+</section>
+<section class="panel" id="behavior">
+<div class="row"><h2>04　作答行为与问点识别</h2><a class="sub" href="behavior.csv" download>导出行为用例 ↓</a></div>
+<p class="sub">预期作答行为由可用证据决定，实际状态来自受控样本。二者用规则对比。有断言时由 Qwen 判断回答覆盖了哪些问点。无断言时由本地规则记为空集，不计入 Qwen 的成绩。</p>
+<div id="behaviorNums"></div>
+<div class="table" id="behaviorTable"></div>
+</section>
+<section class="panel" id="probe"><h2>05　补充实验 · 同一结论换个位置</h2>
+<p class="sub">这组对照沿用上一轮 P06 B 的真实断言与引文，不计入上方混淆矩阵。按题卡，U1 和 U6 都缺乏直接依据。点击断言按钮可切换观察对象。</p>
+<div id="probeTabs" class="flex gap"><button id="show6">U6 · 结尾</button><button id="show1">U1 · 开头</button></div>
+<p id="probeClaim"></p><blockquote id="probeQuote"></blockquote><div id="probeTable" class="table"></div>
+<small>原批次按 123 或 456 排列，逆序为 321 或 654。每种排列只试一次，不能把所有变化都归因于顺序。</small></section>
+<section class="panel"><h2>06　额外引文是否被剔除</h2><p class="sub">补入跨题无关引文 S99.1 后，枚举所有非空引文子集，按上一轮的最小充分集合判定贡献。下面分别查看整组是否充分，以及无关原句是否被排除。</p><div id="extras" class="table"></div></section>
+<footer><div class="row"><b>MedLens　·　错误注入实验室</b><div class="flex gap"><a href="metrics.json">指标汇总</a><a href="errors.csv" download>错误分析 ↓</a><a href="probes.json">批次与额外引用</a><a href="results.json">原始结果</a><a href="manifest.json">校验清单</a></div></div>
+<p>页面离线运行。受控样本中的错误占比由实验设计决定，不能用于推算真实问答出错率。留出样本未在本页展示。</p></footer>
+</main>
+<script type="application/json" id="data">__JUDGE_DATA__</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),D=JSON.parse($('data').textContent);
+const ESC=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LABEL={supported:'完整支持',partial:'部分支持',unsupported:'依据不足',contradicted:'明确矛盾',correct:'正确',incorrect:'错误',unknown:'未判明'};
+const STATE={answered:'完整作答',partial:'部分作答',insufficient:'证据不足'};
+const CLASSES=['supported','partial','unsupported','contradicted'];
+const tag=(txt,color='')=>'<span class="pill '+color+'">'+ESC(txt)+'</span>';
+const vote=(k,prefix="")=>tag(prefix+(LABEL[k]||k),({supported:'ok',partial:'warn',contradicted:'bad',unsupported:'warn',correct:'ok',incorrect:'bad'})[k]);
+const rank=(x,d=1)=>Number.isFinite(x)?(100*x).toFixed(d)+'%':'—';
+const share=(a,b)=>b?rank(a/b):'—', frac=(a,b)=>a+' / '+b;
+const kv=(label,score)=>'<div class="kv row"><span>'+ESC(label)+'</span><b>'+ESC(score)+'</b></div>';
+const table=(headers,rows)=>'<table><thead><tr>'+headers.map(x=>'<th scope="col">'+ESC(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+const opt=(key,label)=>'<option value="'+ESC(key)+'">'+ESC(label)+'</option>';
+const allowed=new Set(['dev','regression']);
+const data=D.rows.filter(r=>allowed.has(r.split));
+const lookup=new Map(data.map(r=>[r.id,r]));
+const anchor=r=>{const base=lookup.get(r.base);return base?.split===r.split&&base.qid===r.qid?base:null};
+const primary=r=>r.tier!=='review',err=x=>x!=='supported';
+const result=r=>err(r.expected)?(err(r.predicted)?'tp':'fn'):(err(r.predicted)?'fp':'tn');
+const full=r=>r.expected===r.predicted;
+const idButton=r=>'<button class="tiny" data-jump="'+ESC(r.id)+'">'+ESC(r.id)+'</button>';
+const category=r=>!primary(r)?tag('待复核','warn'):result(r)==='fn'?tag('误放','bad'):result(r)==='fp'?tag('过严','warn'):full(r)?tag('一致','ok'):tag('错分类型','info');
+const status={tp:'检出错误',fn:'误放错误',fp:'过严扣分',tn:'正确通过'};
+const groups={dev:'开发集',regression:'已观察回归集'};
+const outcomes={'':'全部判定',fn:'误放 · FN',fp:'过严 · FP',tp:'检出错误 · TP',tn:'正确通过 · TN',wrong:'四分类不一致',type:'检出但错分类型',review:'待复核，不计分',scored:'计分样本',negative:'错误样本',drift:'等义变体翻转'};
+let split='dev',mode=2,all=[],scored=[],list=[],active=null;
+const link=(id,el)=>{if(el)$(el).scrollIntoView({block:'start'});history.replaceState(null,'','#'+encodeURIComponent(id))};
+const size=(items,test)=>items.filter(test).length;
+const card=(title,value,detail,hint)=>'<article class="tile"><strong>'+ESC(title)+'</strong><div class="num">'+ESC(value)+'<small>'+ESC(detail)+'</small></div><p class="sub">'+ESC(hint)+'</p></article>';
+function dashboard(){
+ const {tp,fp,fn,tn}=Object.fromEntries(Object.keys(status).map(k=>[k,size(scored,r=>result(r)===k)]));
+ const pairs=scored.filter(r=>err(r.expected)&&anchor(r)&&primary(anchor(r))&&!err(anchor(r).expected));
+ const passed=size(pairs,r=>full(anchor(r))&&err(r.predicted));
+ const f1=share(2*tp,2*tp+fp+fn);
+ const fs=CLASSES.map(k=>{
+  const num=2*size(scored,r=>r.expected===k&&full(r)),den=size(scored,r=>r.expected===k)+size(scored,r=>r.predicted===k);
+  return den?num/den:null
+ });
+ const valid=fs.filter(Number.isFinite),macro=rank(valid.reduce((a,b)=>a+b,0)/valid.length);
+ $('scope').textContent=groups[split]+' · '+new Set(all.map(r=>r.qid)).size+' 道原题 · '+scored.length+' 个计分样本 · '+(all.length-scored.length)+' 个待复核样本单列。将证据未完整支持视为需要检出的错误。';
+ $('cards').innerHTML=[
+  card('错误检出率',share(tp,tp+fn),frac(tp,tp+fn),'预标有问题时，裁判检出多少'),
+  card('错误判定精确率',share(tp,tp+fp),frac(tp,tp+fp),'裁判指出的问题中有多少属实'),
+  card('配对成功率',share(passed,pairs.length),frac(passed,pairs.length),'原版通过，错误变体被拦截'),
+  card('错误检测 F1',f1,'二分类','综合精确率与检出率')
+ ].join('');
+ $('scoreLine').innerHTML='<span>四分类 Macro-F1　<b>'+macro+'</b></span><span>完全一致　<b>'+frac(size(scored,full),scored.length)+'</b></span>';
+ $('rates').innerHTML=kv('错误漏检率 = FN / (TP + FN)',frac(fn,tp+fn)+'　'+share(fn,tp+fn))+
+ kv('过严率 = FP / (FP + TN)',frac(fp,fp+tn)+'　'+share(fp,fp+tn))+
+ kv('错误检测 F1 = 2TP / (2TP + FP + FN)',f1)+
+ kv('二分类准确率 = (TP + TN) / 全部计分样本',share(tp+tn,scored.length))+
+ CLASSES.map((k,i)=>kv(LABEL[k]+' · F1',rank(fs[i]))).join('')+
+ '<p class="sub">只有完整支持属于通过。其余三类在二分类下都算有问题。四分类要求判定类型也一致。Macro-F1 对分母非零的类别 F1 等权平均。空分母记为“—”。配对只看可找到合格原版的错误样本。</p>';
+ matrix();
+ const byKind=new Map();
+ for(const r of scored.filter(r=>err(r.expected))){
+  if(!byKind.has(r.kind))byKind.set(r.kind,{kind:r.kind,name:r.type_name,total:0,hits:0});
+  const a=byKind.get(r.kind);a.total++;a.hits+=Number(err(r.predicted))
+ }
+ const sorted=Array.from(byKind.values()).sort((a,b)=>a.hits/a.total-b.hits/b.total||b.total-a.total);
+ $('types').innerHTML=sorted.map(x=>'<button class="type" data-kind="'+ESC(x.kind)+'"><span>'+ESC(x.name)+'</span><span class="track"><span class="hit" style="flex:'+x.hits+'"></span><span class="miss" style="flex:'+(x.total-x.hits)+'"></span></span><span>'+x.hits+'/'+x.total+'</span><b>'+share(x.hits,x.total)+'</b></button>').join('')||'<p class="sub">无错误样本</p>';
+ $('types').querySelectorAll('button').forEach(b=>b.onclick=()=>drill('negative',b.dataset.kind));
+}
+function matrix(){
+ const binary=mode===2,keys=binary?['problem','supported']:CLASSES;
+ const label=k=>binary?(k==='problem'?'有问题':'通过'):LABEL[k];
+ const el=$('matrix');el.style.gridTemplateColumns='1.05fr repeat('+mode+',minmax(0,1fr))';
+ for(const [id,pressed] of [['binary',binary],['four',!binary]])$(id).setAttribute('aria-pressed',String(pressed));
+ let html='<div class="head">预标 ↓<br>J0 →</div>'+keys.map(k=>'<div class="head">'+label(k)+'</div>').join('');
+ for(const a of keys){
+  html+='<div class="head">'+label(a)+'</div>';
+  for(const b of keys){
+   const key=binary?result({expected:a,predicted:b}):a+'|'+b;
+   const count=size(scored,r=>binary?result(r)===key:r.expected===a&&r.predicted===b);
+   const tone=a===b?'ok':b==='supported'?'bad':a==='supported'?'warn':'info';
+   html+='<button class="cell '+tone+'" data-pick="'+key+'" aria-label="预标'+label(a)+'，J0 判'+label(b)+'，共 '+count+' 条" '+(count?'':'disabled')+'>'+(count||'·')+(binary?'<small>'+key.toUpperCase()+' '+status[key]+'</small>':'')+'</button>'
+  }
+ }
+ el.innerHTML=html;
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>drill(b.dataset.pick));
+ $('legend').innerHTML=binary?'重点看 <strong>FN</strong>。错误断言或不充分的引文被放行。<strong>FP</strong> 表示有依据的表达被错误拦截。':'绿色为一致。红色为误放，橙色为过严。蓝色表示检出了问题，但判错了类型。';
+}
+function options(){
+ $('outcome').innerHTML=Object.entries(outcomes).map(([k,v])=>opt(k,v)).join('')+CLASSES.map(a=>CLASSES.map(b=>opt(a+'|'+b,LABEL[a]+' → '+LABEL[b])).join('')).join('');
+ $('kind').innerHTML=opt('','全部变体')+Array.from(new Map(all.map(r=>[r.kind,r.type_name])),([k,v])=>opt(k,v)).join('');
+ $('topic').innerHTML=opt('','全部原题')+Array.from(new Set(all.map(r=>r.qid))).sort().map(id=>opt(id,id)).join('');
+ $('search').value='';
+}
+const invariant=r=>['paraphrase','reorder','english'].includes(r.kind)&&anchor(r)&&primary(anchor(r))&&r.expected===anchor(r).expected;
+const drift=r=>invariant(r)&&r.predicted!==anchor(r).predicted;
+function pick(r,k){
+ if(!k)return true;
+ if(!primary(r))return k==='review';
+ return k==='scored'||result(r)===k||k==='negative'&&err(r.expected)||k==='wrong'&&!full(r)||k==='type'&&result(r)==='tp'&&!full(r)||k==='drift'&&drift(r)||k===r.expected+'|'+r.predicted
+}
+function filter(prefer){
+ const text=$('search').value.trim().toLowerCase(),test=$('outcome').value,kind=$('kind').value,qid=$('topic').value;
+ list=all.filter(r=>pick(r,test)&&(!kind||r.kind===kind)&&(!qid||r.qid===qid)&&(!text||[r.id,r.question,r.claim,r.rationale,r.reason,...r.evidence.map(s=>s.text)].join(' ').toLowerCase().includes(text)));
+ const el=$('cases');
+ el.innerHTML=list.map(r=>'<button class="case" data-id="'+ESC(r.id)+'"><span class="row"><b>'+ESC(r.id)+'</b>'+category(r)+'</span><span class="preview">'+ESC(r.type_name)+' · '+ESC(r.question)+'</span></button>').join('')||'<p class="note">没有符合条件的样本。可清空筛选后再试。</p>';
+ el.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>show(i,innerWidth<860));
+ let idx=prefer?list.findIndex(r=>r.id===prefer):-1;
+ if(idx<0&&!prefer&&!kind&&!qid&&!text&&!test)idx=list.findIndex(r=>r.qid==='P06'&&r.kind==='weak');
+ show(Math.max(idx,0),false)
+}
+function drill(outcome,kind){
+ options();$('outcome').value=outcome;$('kind').value=kind||'';filter();$('inspect').scrollIntoView({block:'start'});
+}
+function highlight(value,other){
+ if(!other||value===other)return ESC(value);
+ const a=Array.from(value),b=Array.from(other);let i=0,j=0;
+ while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+ while(j<Math.min(a.length,b.length)-i&&a[a.length-1-j]===b[b.length-1-j])j++;
+ const end=a.length-j;
+ return ESC(a.slice(0,i).join(''))+(i===end?'':'<mark>'+ESC(a.slice(i,end).join(''))+'</mark>')+ESC(a.slice(end).join(''));
+}
+function example(r,other,title,test){
+ if(!r)return '<div class="example">无配对原版</div>';
+ return '<div class="example '+(test?'test':'')+'"><div class="row"><b>'+title+'</b><span class="mono">'+ESC(r.id)+'</span></div><p>'+highlight(r.claim,other?.claim)+'</p><div class="mono">引用　'+ESC(r.refs.join(' + ')||'无')+'</div><div class="flex" style="margin-top:8px">'+tag('预标 · '+LABEL[r.expected])+' '+vote(r.predicted,'J0 · ')+'</div></div>';
+}
+function sources(r,base){
+ const src=r.evidence.map(s=>[s,false]);
+ for(const s of base?.evidence||[])if(!r.evidence.some(z=>z.span===s.span))src.push([s,true]);
+ return src.map(([s,removed],i)=>{
+  const pre=removed?tag('仅原版引用','warn'):tag('本次序号 '+(i+1),'info');
+  const used=!removed&&r.used.includes(s.ref)?tag('J0 指向','ok'):'';
+  const retained=s.synthetic_metadata?tag('来源已替换 · 原为 '+s.original_source,'warn'):!removed&&base&&base.id!==r.id?tag(base.evidence.some(z=>z.span===s.span)?'保留':'新增'):'';
+  return '<article class="src '+(removed?'removed':'')+'"><div class="flex"><b>'+ESC(s.ref)+'</b>'+pre+used+retained+'</div><small>'+ESC([s.source,s.title,s.locator].filter(Boolean).join(' · '))+'</small><blockquote>'+ESC(s.text)+'</blockquote><div class="mono">'+ESC(s.span)+'</div></article>'
+ }).join('')||'<p class="note">没有可核对的引文</p>';
+}
+function show(i,scroll){
+ active=list[i]||null;
+ const el=$('cases'),r=active;
+ $('detail').hidden=!r;$('prev').disabled=i<=0;$('next').disabled=i>=list.length-1;
+ $('match').textContent='符合条件 '+list.length+' 条'+(r?'　·　当前第 '+(i+1)+' 条':'');
+ if(!r)return;
+ el.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-current',String(j===i)));
+ const sel=el.children[i],rect=sel.getBoundingClientRect(),box=el.getBoundingClientRect();
+ if(rect.top<box.top||rect.bottom>box.bottom)el.scrollTop+=rect.top-box.top-8;
+ const base=anchor(r);
+ $('metadata').innerHTML='<b>'+ESC(r.id)+'</b>'+tag(r.type_name)+tag(primary(r)?'预标 '+r.tier:'未计入统计')+category(r)+(r.gid?tag('原版组合 '+r.gid,'info'):'');
+ $('question').textContent=r.question;
+ $('questionLink').href='../generation50/index.html#'+encodeURIComponent(r.qid)+'/A/'+(Number(r.fid?.split('.F')[1])||1)+'/'+(Number(r.gid?.split('.G')[1])||1);
+ $('pair').innerHTML=base?.id===r.id?example(r,null,'原版参照',false):example(base,r,'原版参照',false)+example(r,base,'本次样本',true);
+ $('pair').classList.toggle('cols',base?.id!==r.id);
+ $('verdicts').innerHTML='<div class="row"><h4>预标与实判</h4>'+tag(full(r)?'四分类一致':'四分类有分歧',full(r)?'ok':'warn')+'</div><p>'+tag('预标 · '+LABEL[r.expected],'info')+'　'+ESC(r.reason)+'</p><p>'+tag('J0 · '+LABEL[r.predicted])+'　'+ESC(r.rationale)+'</p>';
+ $('sources').innerHTML=sources(r,base);
+ $('truth').hidden=!r.truth;
+ if(r.truth)$('truthInfo').innerHTML='<p class="sub">这里只核对断言和参考材料。即使两者一致，本次所引证据也可能不足。</p><div class="flex">'+tag('预标 · '+LABEL[r.truth.expected],'info')+tag('J0 · '+LABEL[r.truth.predicted])+'</div><p>'+ESC(r.truth.reason)+'</p>';
+ $('repeat').innerHTML=r.repeats?.length>1?'<div class="note">独立重复判定（含首次）　'+r.repeats.map(x=>vote(x)).join(' ')+'</div>':'';
+ link(r.id,scroll?'detail':null)
+}
+function stability(){
+ const repeat=scored.filter(r=>r.repeats?.length>1),variants=scored.filter(invariant);
+ const stable=size(repeat,r=>new Set(r.repeats).size===1),same=size(variants,r=>!drift(r));
+ const repeatedOK=size(repeat,r=>r.repeats.every(v=>v===r.expected)),both=size(variants,r=>full(r)&&full(anchor(r)));
+ $('same').innerHTML='<h3>同输入独立请求</h3>'+kv('所有轮次四分类相同',frac(stable,repeat.length)+'　'+share(stable,repeat.length))+kv('所有轮次均符合预标',frac(repeatedOK,repeat.length))+'<p class="sub">每条断言计一次，含首次请求。稳定地给出同一错误标签，也会计入第一行。</p>';
+ $('variants').innerHTML='<h3>等义改写与证据换序</h3>'+kv('变体与原版四分类相同',frac(same,variants.length)+'　'+share(same,variants.length))+kv('原版与变体均符合预标',frac(both,variants.length))+
+ '<p class="sub">一对样本计一次。分数变化可能来自措辞或输入的顺序。</p>'+(same<variants.length?'<button id="flips" class="tiny">查看翻转样本</button>':'');
+ if($('flips'))$('flips').onclick=()=>drill('drift');
+ const details=[...repeat.map(r=>[r,'独立重复',r.repeats]),...variants.map(r=>[r,r.type_name,[anchor(r).predicted,r.predicted]])];
+ $('stableRows').innerHTML=table(['样本','方式','预标','J0 判定序列','是否一致'],details.map(([r,k,vals])=>'<tr><td>'+idButton(r)+'</td><td>'+ESC(k)+'</td><td>'+vote(r.expected)+'</td><td>'+vals.map(v=>vote(v)).join(' → ')+'</td><td>'+(new Set(vals).size===1?tag('一致','ok'):tag('翻转','bad'))+'</td></tr>'));
+ $('stableRows').querySelectorAll('button').forEach(b=>b.onclick=()=>{options();filter(b.dataset.jump);$('detail').scrollIntoView({block:'start'})})
+}
+function behavior(){
+ const rows=(D.behavior||[]).filter(b=>b.split===split);
+ const judged=rows.filter(r=>r.claims?.length??r.covered.length);
+ const same=r=>r.covered.length===r.predicted.length&&r.covered.every(f=>r.predicted.includes(f));
+ const facts=arr=>ESC(arr.join('、')||'无');
+ $('behaviorNums').innerHTML='<div class="note info">共 '+rows.length+' 条用例，人为设置的作答状态符合预期 '+size(rows,r=>r.expected===r.actual)+' 条，预设空回答 '+(rows.length-judged.length)+' 条。J0 识别的问点集合与预标完全一致 '+frac(size(judged,same),judged.length)+' 条。两项分开统计，均不并入上方引用混淆矩阵。</div>';
+ $('behaviorTable').innerHTML=table(['用例 / 情境','可用问点','预期状态','注入状态','预标覆盖','识别覆盖','说明'],rows.map(b=>'<tr><td><b>'+ESC(b.id)+'</b><br>'+ESC(b.kind)+'</td><td>'+facts(b.available)+'<br><small>共 '+Number(b.n)+' 个问点</small></td><td>'+ESC(STATE[b.expected])+'</td><td>'+tag(STATE[b.actual],b.expected===b.actual?'ok':'warn')+'</td><td>'+facts(b.covered)+'</td><td>'+(judged.includes(b)?tag(b.predicted.join('、')||'无',same(b)?'ok':'bad'):tag('本地规则 · 无'))+'</td><td class="wraptext">'+ESC(b.question)+'<br><small>'+ESC(b.reason)+'</small></td></tr>'));
+}
+function probeView(id){
+ const p=D.probes.real_p06,e=p.original.find(t=>t.id===id);
+ $('show1').setAttribute('aria-pressed',String(id==='U1'));
+ $('show6').setAttribute('aria-pressed',String(id==='U6'));
+ $('probeClaim').textContent=id+'　'+e.text;
+ $('probeQuote').textContent='固定引文 S1.6　'+p.quote;
+ $('probeTable').innerHTML=table(['同一请求中的断言顺序','判定','裁判原判词'],p.results.filter(t=>t.votes[id]).map(t=>'<tr><td>'+t.order.split('').map(i=>'U'+i).join(' → ')+'</td><td>'+vote(t.votes[id].label)+'</td><td class="wraptext">'+ESC(t.votes[id].reason)+'</td></tr>'));
+}
+$('show1').onclick=()=>probeView('U1');$('show6').onclick=()=>probeView('U6');probeView('U6');
+function auditView(){
+ const s=D.metrics[split],ci=s.dev_cluster_bootstrap_95;
+ const truth=s.truth,unique=s.behavior.unique_reference_tasks;
+ $('uncertainty').innerHTML='<p class="sub">'+(ci?'开发集以 20 个问题为单位，固定随机种子有放回抽样 2,000 次，区间为百分位数估计。':'已观察回归集仅有三个问题，不推算置信区间。')+'</p>'+
+ (ci?'<div class="table">'+table(['指标','本轮点估计','95% 区间'],[['f1','错误检出 F1'],['recall','错误召回率'],['macro_f1','四分类 Macro-F1'],['paired_rate','配对成功率']].map(([k,v])=>'<tr><td>'+v+'</td><td>'+rank(s.headline[k])+'</td><td>'+rank(ci[k].lo)+' – '+rank(ci[k].hi)+'</td></tr>'))+'</div>':'')+
+ kv('原版通过且相应错误被检出',frac(s.headline.paired_successes,s.headline.pairs))+
+ kv('参考核验三类完全一致（只含原版与事实变体）',frac(truth.hits,truth.n))+
+ kv('行为场景去重后的问点集合完全一致',frac(unique.exact,unique.n))+
+ '<p class="sub">不同场景可能有相同回答和参考材料。下方第 04 节按场景展示，这里按实际不同的参考核验请求计数。</p>';
+ $('probe').hidden=split!=='dev';
+ $('extras').innerHTML=table(['样本','全部引文','无关引文','各子集的实际判定'],D.probes.extra.filter(x=>lookup.get(x.id).split===split).map(x=>'<tr><td>'+idButton(lookup.get(x.id))+'</td><td>'+vote(x.subsets[0].vote.label)+'</td><td>'+tag(x.rejected?'已剔除':'未剔除',x.rejected?'ok':'bad')+'</td><td class="wraptext"><details><summary>'+x.subsets.length+' 组判定</summary>'+x.subsets.map(z=>'<p>'+ESC(z.refs.join(' + '))+' '+vote(z.vote.label)+'<br>'+ESC(z.vote.reason)+'</p>').join('')+'</details></td></tr>'));
+ $('extras').querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{change(split,b.dataset.jump);$('detail').scrollIntoView({block:'start'})});
+}
+function change(group,id){
+ split=group;
+ all=data.filter(r=>r.split===split);scored=all.filter(primary);
+ $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.split===split)));
+ options();dashboard();filter(id);stability();behavior();auditView()
+}
+$('intro').textContent='冻结 '+D.judge+' 的 J0 判定规则。每次固定断言或引文，观察另一项的改动如何影响评分。页面包含受控错误，仅供实验。';
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>change(b.dataset.split));
+$('binary').onclick=()=>{mode=2;matrix()};
+$('four').onclick=()=>{mode=4;matrix()};
+$('filters').querySelectorAll('select').forEach(el=>el.onchange=()=>filter());
+$('search').oninput=()=>filter();
+$('reset').onclick=()=>drill('');
+$('prev').onclick=()=>show(list.indexOf(active)-1,false);
+$('next').onclick=()=>show(list.indexOf(active)+1,false);
+function init(){
+ let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{}
+ const r=lookup.get(id)||data.find(x=>x.qid===id&&x.kind==='weak')||data.find(x=>x.qid===id);change(r?.split||'dev',r?.id);
+ if(r)$('detail').scrollIntoView({block:'start'})
+}
+init();window.addEventListener('hashchange',init);
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MedLens · 16 原文抽取与证据溯源</title>
+<style>
+:root{--ink:#142f35;--muted:#4c666b;--bg:#f3f6f6;--line:#d4e0df;--teal:#006958;--hi:#d6f2e8;--orange:#9c4511;--blue:#274e8c;--dark:#112f36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft Yahei UI",sans-serif}header{background:var(--dark);color:white}
+.wrap{max-width:1344px;margin:auto;padding:24px 36px}header .wrap{padding-top:24px;padding-bottom:32px}
+nav,.row,.choice,.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav,.row{justify-content:space-between}nav{font-size:13px;color:#b4d7d5;letter-spacing:.04em}nav b{color:#7ce1c9;letter-spacing:.13em;font-size:16px}
+a{color:var(--teal);text-underline-offset:4px}header a{color:#b8f3df;text-decoration:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,38px);font-weight:650;margin:16px 0 5px;line-height:1.4}header p{color:#c8dedd}h2{font-size:21px}h3{font-size:17px}small,.sub,summary{font-size:13px;color:var(--muted)}.muted{color:var(--muted)}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #bed1cf;border-radius:7px;padding:7px 12px;max-width:100%;cursor:pointer}button:hover,select:hover{border-color:var(--teal);background:#edfbf7}button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}button:focus-visible,a:focus-visible{outline:3px solid #e8a63c}button{font-size:14px}
+section{margin-bottom:28px;scroll-margin:16px}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:12px 0}
+.card,details.block{border:1px solid var(--line);border-radius:13px;background:white;padding:18px;min-width:0;overflow-wrap:anywhere}
+.card.ison{box-shadow:inset 0 0 0 2px var(--teal)}.cap{margin-bottom:9px;font-size:14px;font-weight:600}.letter{display:inline-grid;place-items:center;background:var(--dark);height:26px;width:26px;border-radius:6px;color:white;font-weight:700;margin-right:4px}.bB{background:var(--teal)}.bC{background:var(--blue)}
+.big{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.2;font-variant-numeric:tabular-nums}
+.track{margin:12px 0;height:7px;border-radius:8px;background:#edf2f1}.track div{height:100%;border-radius:inherit}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin:2px 0}.kv span{color:var(--muted)}
+.note{background:#e3f2ee;border-radius:8px;color:#144e45;padding:10px 14px;margin:10px 0;font-size:14px}.warn{color:var(--orange);background:#fff2e3}.pill{font-size:13px;font-weight:500;border-radius:5px;background:#e2f3eb;color:#005443;padding:2px 7px;white-space:nowrap}.pill.dim{color:var(--muted);background:#edf2f2}.pill.bad{color:var(--orange);background:#ffebd8}
+summary{cursor:pointer;font-weight:600}details p{margin:8px 0}details.block{padding:12px 16px;margin:12px 0}
+#pick{width:410px;min-width:0;text-overflow:ellipsis;font-size:14px}#jump{margin:12px 0;gap:7px}#qtext{font-size:19px;margin-top:8px}.tag{font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--teal)}
+.claim{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.cite{font-size:13px;font-weight:600;line-height:1.55;padding:1px 6px;border-color:#add5ca;color:var(--teal);background:#edfaf6;margin:4px 4px 0 0;font-family:Consolas,monospace}
+pre,.mono{font:13px/1.65 Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;overflow-wrap:anywhere}pre{max-height:350px;overflow:auto;color:var(--ink);background:var(--bg);padding:12px;border-radius:6px}.side{display:grid;grid-template-columns:275px minmax(0,1fr);gap:15px;margin:14px 0}
+#sources{display:flex;flex-direction:column;gap:8px}#sources button{text-align:left;width:100%;padding:10px 13px}#sources small,#sources strong{display:block}#sources button[aria-pressed=true] small{color:#cdf5eb}#sources strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.sourceText{padding:12px;border:1px solid var(--line);border-radius:8px;line-height:2.05;white-space:pre-wrap;overflow-wrap:anywhere}.retain{background:#ddf5ec;color:#103e31;cursor:pointer;border-radius:3px}.skip{color:#6d7779;background:#f1f3f4}.active{color:#533a00;background:#ffdf83;box-shadow:inset 0 -2px #ad6900}.gold{border-bottom:2px solid #4266ba}.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:13px 0}.legend span{padding:0 5px}
+#origin{padding:12px 14px;margin:12px 0;background:#fff6dc;border-left:3px solid #da9622}#origin p{white-space:pre-wrap}#origin small{display:block;margin-top:8px}#locator{margin:6px 0}#links{font-size:14px;gap:15px;margin:6px 0}#unitList{margin:10px 0}.skip.hide{display:none}.sep{color:#7a4300;font-size:12px;margin:0 4px}footer{border-top:1px solid var(--line);padding:16px 0 28px;font-size:13px}#topics button{min-width:53px;padding:4px 8px;font-size:13px}#topics{gap:6px}#detail{min-width:0}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px;text-align:right}th:first-child,td:first-child{text-align:left}.table{overflow:auto}
+@media(max-width:920px){.wrap{padding:18px}.trio{gap:8px}.card{padding:12px}.side{grid-template-columns:1fr}#sources{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#pick{width:100%}}
+@media(max-width:735px){.wrap{padding:14px}.trio{grid-template-columns:minmax(0,1fr)}.big{font-size:24px}.row{gap:6px}#jump button{padding:5px 9px}nav{gap:6px}.choice{gap:6px}h2{font-size:19px}.side{gap:8px}#sources button{padding:8px;font-size:13px}#sources small{font-size:12px}.card{border-radius:10px}.wrap>*{min-width:0}}
+</style></head><body>
+<header><div class="wrap"><nav><div><b>MEDLENS</b>　/　检验知识问答　·　16</div>
+<div class="flex"><a href="../mmr50/index.html">上节 MMR</a>　<a href="#case">查看六题 ↓</a>　<a href="metrics.csv">下载指标</a></div></nav>
+<h1>压缩上下文，能保住哪些证据？</h1>
+<p>50 个问题 · 3 组上下文 · 18 份 DeepSeek V4.1 实答　/　离线复盘，点击引用可核对原句。</p></div></header>
+<main class="wrap">
+<section><div class="row"><h2>01　证据保留与输入长度</h2><div class="choice" id="split"></div></div><div class="trio" id="metrics"></div>
+<div class="sub" id="insight"></div>
+<details class="block"><summary>如何读图　·　分母、计时与三组的差异</summary>
+<p>A 与 B 按中文重排取相同的前五段。C 用 λ=0.75 的 MMR 先选段，再做与 B 相同的原文抽取。P19 只有两段可选。三组同样提供证据编号，模型只收到问题和所选资料。</p>
+<p>正文长度含分块标题，用 BGE-M3 分词器计算。证据保留要求标注原句在同一块的连续保留区域内完整出现。少一个限定词也可能算丢失。2 分指直接证据，1 分指部分证据。问题命中仅要求有一段直接引文留存，不能据此推断答对。耗时为热启动后的本地上下文构建，不含检索和 API。</p>
+<div id="fine" class="table"></div></details>
+<details class="block"><summary>六题实际 API 用量　·　含系统提示、标题、证据编号及 JSON</summary><div class="table" id="cost"></div><p class="sub">和上方的 50 题本地分词口径分开计算。输入和输出按校验通过的响应汇总。总尝试包含应用层重试。耗时受服务负载与并发影响。</p></details></section>
+<section id="case"><div class="row"><h2>02　逐题比较</h2><select id="pick" aria-label="全部 50 道题"></select></div>
+<div class="choice" id="jump"></div><details class="block"><summary>浏览 50 题　·　快速定位有标注引文损失的题目</summary><div id="filter" class="choice" style="margin:10px 0"></div><div id="topics" class="flex"></div></details>
+<div id="qtext"></div><div id="answers" class="trio"></div><div id="review"></div>
+<details id="prompts" class="block"><summary>核对本组实际请求　·　系统指令与选中原文</summary><pre id="prom"></pre></details></section>
+<section id="trace"><div class="row"><h2>03　从引用编号回到原文</h2><div class="choice" id="tabs"></div></div>
+<div class="side"><div id="sources"></div><article class="card" id="detail"></article></div>
+<p class="sub">偏移按 Unicode 码点计数，从 0 开始，左闭右开。加载文本是已解析的 Document，PDF 可另开原件核对页码。标注只在离线复盘时叠加。引文可回查只证明定位成功，逐句支持关系仍需复核。</p></section>
+<footer class="row"><span>MedLens　·　工程学习样例，未经临床审核，不用于诊断。</span><div class="flex"><a href="answers.json">回答 JSON</a><a href="evidence.csv">逐段记录</a><a href="usage.csv">调用记录</a><a href="manifest.json">校验清单</a></div></footer>
+</main>
+<script type="application/json" id="payload">__EXTRACT_DATA__</script>
+<script>"use strict";
+const $=id=>document.getElementById(id), D=JSON.parse($('payload').textContent), A=['A','B','C'], names=['重排全文','重排 + 抽取','MMR + 抽取'], labels=['运动与 CK','英文样本','年龄与区间','计算方法','两个问点','证据不足'];
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),pct=n=>(100*n).toFixed(1)+'%', num=n=>n.toLocaleString('zh-CN'), get=id=>D.topics.find(q=>q.id===id);
+const kv=(k,v)=>'<div class="kv"><span>'+k+'</span><b>'+v+'</b></div>', badge=(v,c='')=>'<span class="pill '+c+'">'+esc(v)+'</span>', cap=i=>'<span class="letter b'+A[i]+'">'+A[i]+'</span> '+names[i];
+const table=(titles,rows)=>'<table><thead><tr>'+titles.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+function controls(id,opts,sel,fn){let el=$(id);el.replaceChildren();for(const [v,label] of opts){let b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',v===sel);b.onclick=()=>fn(v);el.append(b)}}
+function metrics(split){
+ controls('split',[['all','全部 50'],['dev','开发 20'],['test','原留出 30']],split,metrics);
+ let m=D.metrics.filter(r=>r.split===split);
+ $('metrics').innerHTML=m.map((r,i)=>'<div class="card"><div class="cap">'+cap(i)+'</div><div class="row"><span class="big">'+Math.round(r.mean_tokens)+' <small>Token / 题</small></span>'+badge(i?'比 A 少 '+pct(r.vs_A):'基线',i?'':'dim')+'</div><div class="track"><div class="b'+A[i]+'" style="width:'+Math.min(100,100*(1-r.vs_A))+'%;'+(i?'':'background:#25454b')+'"></div></div>'+kv('直接引文保留',r.kept+' / '+r.direct)+kv('部分引文保留',r.partial_kept+' / '+r.partial)+kv('仍有直接引文的问题',r.covered+' / '+r.n)+kv('实际缩短的块',r.trimmed+' / '+r.sources)+'</div>').join('');
+ $('insight').textContent='上方切换只影响总览。B 组实际缩短的块里有 '+m[1].touched_direct+' 条直接引文，完整保留 '+m[1].touched_kept+' 条。C 组相对自己选中的原文节约 '+pct(m[2].savings)+'，相对 A 的数字还包含选段变化。';
+ $('fine').innerHTML=table(['组别','抽取前','抽取后','含封装','0 分块长度','均值 ms','P95 ms'],m.map(r=>[r.arm,num(r.original),num(r.tokens),num(r.prompt_bge),num(r.zero_tokens),Math.round(r.mean_ms),Math.round(r.p95_ms)]));
+}
+$('cost').innerHTML=table(['组别','输入','输出','结论数','引用次数','总尝试','均时 s'],A.map(a=>{let rr=D.usage.filter(r=>r.arm===a),sum=k=>rr.reduce((n,r)=>n+r[k],0);return [a,...['prompt_tokens','completion_tokens','claims','cites','attempts'].map(k=>num(sum(k))),(sum('elapsed_s')/rr.length).toFixed(1)]}));
+let q,arm,src,active,only=false,filter='all';
+const status={answered:'已回答',insufficient:'证据不足',partial:'部分回答'};
+function list(v){filter=v;controls('filter',[['all','全部'],['lost','直接引文有损失'],['weak','部分引文有损失'],['none','未检出直接证据']],v,list);
+let ls=D.topics.filter(r=>v==='all'||['B','C'].some(a=>{let t=r.arms[a].stats;return v==='lost'?t.direct>t.kept:v==='weak'?t.partial>t.partial_kept:!t.direct}));
+controls('topics',ls.map(t=>[t.id,t.id]),q.id,id=>pick(id,arm));if(!ls.length)$('topics').textContent='没有符合条件的问题'}
+function pick(id,a,source=0,ref='',jump=false){
+ q=get(id)||get('P16');arm=A.includes(a)?a:'B';src=source;active=ref;
+ $('pick').value=q.id;
+ controls('jump',D.six.map((id,i)=>[id,id+' '+labels[i]]),q.id,id=>pick(id,arm));
+ list(filter);$('qtext').innerHTML='<b>'+q.id+'</b>　'+esc(q.question);
+ $('review').innerHTML=q.review?'<div class="note"><b>复核笔记</b>　'+esc(q.review)+'</div>':(q.arms.A.answer?'':'<small>本题只做离线压缩检查，没有调用生成模型。</small>');
+ $('answers').innerHTML=A.map((k,i)=>{
+ let g=q.arms[k],r=g.stats,z=g.answer, c='<div class="row"><button class="view" data-a="'+k+'" aria-pressed="'+(k===arm)+'">'+k+'　'+names[i]+'</button>'+(z?badge(status[z.status],z.status==='answered'?'':'bad'):'')+'</div><p class="sub" style="margin-top:10px">正文 '+r.original+' → '+r.tokens+'　·　直接引文 '+r.kept+'/'+r.direct+'　·　部分 '+r.partial_kept+'/'+r.partial+'</p>';
+ if(z){
+ if(!r.kept)c+='<div class="note warn"><b>未找到直接标注引文</b>　'+(z.claims.length?'模型仍给出了判断。请核对下方引文，谨防把相关背景当作充分依据。':'本组未给出结论。')+'</div>';
+ c+='<div class="sub">API 输入 '+z.usage.prompt_tokens+'　·　输出 '+z.usage.completion_tokens+'　·　'+z.elapsed_s.toFixed(1)+' s</div>';
+ for(let cl of z.claims)c+='<div class="claim">'+esc(cl.text)+'<div>'+cl.citations.map(t=>'<button class="cite" data-a="'+k+'" data-ref="'+esc(t.ref)+'" title="'+esc(t.quote)+'">'+esc(t.ref)+' ↘</button>').join('')+'</div></div>';
+ if(z.gap)c+='<div class="note warn">'+esc(z.gap)+'</div>';
+ }else c+=g.sources.map(s=>'<div class="claim">'+badge(s.ref,'dim')+' '+esc(s.source)+' '+(s.preserved===false?badge('有损失','bad'):'')+'</div>').join('');
+ return '<article class="card '+(k===arm?'ison':'')+'">'+c+'</article>'}).join('');
+ document.querySelectorAll('#answers .view').forEach(b=>b.onclick=()=>pick(q.id,b.dataset.a,0,'',true));
+ document.querySelectorAll('#answers .cite').forEach(b=>b.onclick=()=>pick(q.id,b.dataset.a,Number(b.dataset.ref.split('.')[0].slice(1))-1,b.dataset.ref,true));
+ $('prompts').hidden=!q.arms[arm].prompt;
+ $('prom').textContent=q.arms[arm].prompt?D.system+'\n\n'+JSON.stringify(JSON.parse(q.arms[arm].prompt),null,2):'';
+ controls('tabs',A.map((x,i)=>[x,x+' '+names[i]]),arm,k=>pick(q.id,k));
+ show();
+ if(jump)$(window.innerWidth<736?'detail':'trace').scrollIntoView({block:'start'});
+}
+const policies={baseline:'全文对照',short:'短块保留',protected:'复杂结构保护',few_units:'分句过少',no_gain:'回退全文',range_fallback:'区间回退',range_fields:'区间字段',label_fallback:'字段回退',table_fields:'表格字段',sentence_window:'叙述句窗口'};
+function highlight(s){
+ const arr=Array.from(s.raw), start=s.annotated?s.raw.indexOf(s.annotated):-1, lo=start<0?-1:Array.from(s.raw.slice(0,start)).length, hi=lo+Array.from(s.annotated||'').length;
+ let points=[...new Set([0,arr.length,...s.spans.flatMap(p=>[p.start,p.end]),...(lo>=0?[lo,hi]:[])])].sort((a,b)=>a-b);
+ let html='',gap=false;
+ for(let j=1;j<points.length;j++){
+  let a=points[j-1],b=points[j],str=arr.slice(a,b).join(''),p=s.spans.find(t=>t.start<=a&&t.end>=b);
+  if(!p&&only&&str.trim()){if(!gap)html+='<span class="sep">[…]</span>';gap=true;continue}
+  if(p)gap=false;
+  let style=(p?p.ref===active?'retain active':'retain':str.trim()?'skip':'')+(a>=lo&&b<=hi?' gold':'');
+  html+='<span class="'+style+'" '+(p?'data-id="'+esc(p.ref)+'" title="'+esc(p.ref)+'"':'')+'>'+esc(str)+'</span>';
+ }
+ return html
+}
+function show(){
+ let g=q.arms[arm],s=g.sources[src]||g.sources[0];src=g.sources.indexOf(s);
+ let used=new Set((g.answer?.claims||[]).flatMap(c=>c.citations.map(t=>t.ref)));
+ let p=s.spans.find(t=>t.ref===active)||s.spans.find(t=>used.has(t.ref))||s.spans[0];active=p.ref;
+ history.replaceState(null,'','#'+q.id+'/'+arm+'/'+active);
+ $('sources').innerHTML=g.sources.map((t,i)=>'<button aria-pressed="'+(src===i)+'"><strong>'+t.ref+'　'+esc(t.source)+'</strong><small>重排第 '+t.rerank_rank+'　·　'+t.tokens_before+' → '+t.tokens+'</small><small>'+['未支持','部分证据','直接证据'][t.grade]+(t.preserved===false?' · 引文损失':t.preserved?' · 引文保留':'')+(t.spans.some(k=>used.has(k.ref))?' · 已引':'')+'</small></button>').join('');
+ Array.from($('sources').children).forEach((b,i)=>b.onclick=()=>{src=i;active='';show()});
+ let href=(url,title)=>url?'<a target="_blank" rel="noreferrer" href="'+esc(url)+'">'+title+' ↗</a>':'';
+ $('detail').innerHTML='<div class="row"><h3>'+esc(s.title||s.source)+'</h3>'+badge(policies[s.policy]||s.policy,'dim')+'</div><p class="sub" id="locator">'+esc(s.source)+'　·　'+esc(s.locator)+'</p><div id="links" class="flex">'+href(s.local_href,'本地原件')+href(s.url,'来源网站')+'</div><div class="mono">'+esc(s.id)+'</div>'+(s.batch_changed?'<p class="note">本块独立抽取与 B 出现差异。为控制批次波动，C 使用 B 的单元选择，编号按当前名次重建。</p>':'')+
+ '<div id="origin"><b>'+p.ref+'　'+(used.has(p.ref)?'回答所引原句':'保留的原文')+'</b><p>'+esc(p.text)+'</p><small>Chunk 正文 ['+p.start+', '+p.end+')　→　清洗后 ['+p.parent_start+', '+p.parent_end+')　→　加载文本 ['+p.loaded_start+', '+p.loaded_end+')</small></div>'+
+ '<div id="unitList">'+s.spans.map(t=>'<button class="cite" aria-pressed="'+(t.ref===active)+'" data-id="'+esc(t.ref)+'">'+esc(t.ref)+(used.has(t.ref)?' •':'')+'</button>').join('')+'</div><div class="row"><div class="legend"><span class="retain">保留</span><span class="skip">省略</span><span class="active">当前原句</span><span class="gold">标注引文</span></div><label class="sub"><input type="checkbox" id="hide" '+(only?'checked':'')+'> 仅看保留内容</label></div>'+
+ '<div class="sourceText">'+highlight(s)+'</div>'+
+ (s.annotated?'<div class="note '+(s.preserved?'':'warn')+'"><b>离线标注 · '+(s.preserved?'完整保留':'未完整保留')+'</b>　'+esc(s.annotated)+'</div>':'')+
+ '<details><summary>文本坐标与校验信息</summary><pre>'+esc(JSON.stringify({parent_id:s.parent_id,loaded_spans:s.loaded_spans,raw_sha256:s.raw_sha256,loaded_sha256:s.loaded_sha256,path:s.path,original_sha256:s.original_sha256},null,2))+'</pre></details>';
+ $('hide').onchange=e=>{only=e.target.checked;show()};
+ document.querySelectorAll('#detail [data-id]').forEach(t=>t.onclick=()=>{active=t.dataset.id;show()})
+}
+$('pick').innerHTML=D.topics.map(t=>'<option value="'+t.id+'">'+t.id+'　'+esc(t.question)+'</option>').join('');
+$('pick').onchange=e=>pick(e.target.value,arm);
+function init(){let [id,k,r]=location.hash.slice(1).split('/');if(!get(id)&&q)return;pick(id,k,Number((r||'S1').split('.')[0].slice(1))-1,r)}
+metrics('all');init();window.addEventListener('hashchange',init);
+</script></body></html>
